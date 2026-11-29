@@ -1,115 +1,245 @@
+```html
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chaudhry Cab (CCab) — ہر سفر، آسان سفر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  html, body { width: 100%; overflow-x: hidden; background-color: #f3f4f6; color: #111827; padding-bottom: 32px; }
+  :root {
+    --primary: #16a34a;
+    --primary-dark: #15803d;
+    --primary-deep: #052e16;
+    --accent: #84cc16;
+    --accent-light: #a3e635;
+    --blue: #0284c7;
+    --teal: #0f766e;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
+  html, body { width: 100%; overflow-x: hidden; background-color: var(--bg); color: var(--text); padding-bottom: 40px; line-height: 1.5; }
 
   /* Header */
-  .header { background: linear-gradient(135deg, #052e16, #16a34a); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 900; width: 100%; }
+  .header {
+    background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(5, 46, 22, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    width: 100%;
+  }
   .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .logo-box { width: 46px; height: 46px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #16a34a; border: 2.5px solid #4ade80; flex-shrink: 0; }
+  .logo-box {
+    width: 46px; height: 46px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: var(--primary);
+    border: 2.5px solid #4ade80;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
   .header-info { min-width: 0; }
-  .header-info h1 { font-size: clamp(15px, 4.2vw, 19px); color: #fff; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .header-info p { font-size: clamp(10px, 2.8vw, 11.5px); color: #dcfce7; line-height: 1.3; }
-  .sos-btn { background: #dc2626; color: #fff; font-weight: 900; font-size: 12px; padding: 8px 12px; border-radius: 22px; border: 2px solid #fca5a5; cursor: pointer; animation: pulse 1.5s infinite; flex-shrink: 0; }
+  .header-info h1 { font-size: clamp(15px, 4vw, 19px); color: #fff; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+  .header-info p { font-size: clamp(10.5px, 2.7vw, 12px); color: #dcfce7; line-height: 1.3; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .conn-pill {
+    font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); color: #ecfdf5; border: 1px solid rgba(255,255,255,0.25);
+    white-space: nowrap;
+  }
+  .sos-btn {
+    background: var(--danger); color: #fff; font-weight: 900; font-size: 12px;
+    padding: 8px 12px; border-radius: 22px; border: 2px solid #fca5a5;
+    cursor: pointer; animation: pulse 1.6s infinite; flex-shrink: 0;
+  }
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
 
-  .container { padding: 12px; width: 100%; max-width: 600px; margin: 0 auto; }
+  .container { padding: 14px; width: 100%; max-width: 640px; margin: 0 auto; }
 
   /* Navigation Tabs */
-  .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); width: 100%; }
-  .tab-btn { padding: 9px 4px; border: none; background: transparent; border-radius: 9px; font-weight: 700; font-size: clamp(11px, 3vw, 13px); color: #4b5563; cursor: pointer; transition: 0.2s; text-align: center; line-height: 1.25; }
-  .tab-btn.active { background: #16a34a; color: #fff; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3); }
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--surface); border-radius: 14px; padding: 5px; gap: 5px;
+    margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border); width: 100%;
+  }
+  .tab-btn {
+    padding: 10px 4px; border: none; background: transparent; border-radius: 10px;
+    font-weight: 700; font-size: clamp(11px, 3vw, 13px); color: #475569;
+    cursor: pointer; transition: 0.2s; text-align: center; line-height: 1.25;
+  }
+  .tab-btn:hover { background: #f8fafc; }
+  .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28); }
 
   /* Banner */
-  .banner-card { background: linear-gradient(135deg, #111827, #166534); color: #fff; padding: 16px 14px; border-radius: 14px; margin-bottom: 12px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,0.12); width: 100%; }
-  .banner-card h2 { font-size: clamp(16px, 4.8vw, 20px); font-weight: 900; margin-bottom: 6px; color: #a3e635; line-height: 1.35; }
-  .banner-card p { font-size: clamp(11.5px, 3.2vw, 13px); color: #e5e7eb; line-height: 1.55; }
+  .banner-card {
+    background: linear-gradient(135deg, #0f172a, #166534);
+    color: #fff; padding: 18px 16px; border-radius: var(--radius);
+    margin-bottom: 14px; text-align: center;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14); width: 100%;
+  }
+  .banner-card h2 { font-size: clamp(16px, 4.6vw, 20px); font-weight: 900; margin-bottom: 6px; color: var(--accent-light); line-height: 1.35; }
+  .banner-card p { font-size: clamp(12px, 3.2vw, 13.5px); color: #e2e8f0; line-height: 1.6; }
 
   /* Cards & Boxes */
-  .box { background: #fff; padding: 14px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 12px; border: 1px solid #e5e7eb; width: 100%; }
-  .box-title { font-size: clamp(14px, 3.8vw, 16px); font-weight: 800; color: #111827; margin-bottom: 10px; border-right: 4px solid #a3e635; padding-right: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; line-height: 1.35; }
-  .collapsible-content { margin-top: 10px; }
+  .box {
+    background: var(--surface); padding: 16px; border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
+    border: 1px solid var(--border); width: 100%;
+  }
+  .box-title {
+    font-size: clamp(14px, 3.8vw, 16px); font-weight: 800; color: var(--text);
+    margin-bottom: 10px; border-right: 4px solid var(--accent); padding-right: 10px;
+    display: flex; justify-content: space-between; align-items: center; line-height: 1.4;
+  }
+  .box-title.clickable { cursor: pointer; user-select: none; margin-bottom: 0; }
+  .collapsible-content { margin-top: 12px; }
 
   /* Inputs & Buttons */
-  label { font-size: 12px; font-weight: 700; color: #374151; margin-top: 10px; display: block; line-height: 1.4; }
-  input, select { width: 100%; padding: 10px 12px; margin-top: 5px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 14px; background: #f9fafb; outline: none; transition: 0.2s; }
-  input:focus, select:focus { border-color: #16a34a; background: #fff; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12); }
+  label { font-size: 12.5px; font-weight: 700; color: #334155; margin-top: 10px; display: block; line-height: 1.4; }
+  input, select {
+    width: 100%; padding: 10px 12px; margin-top: 5px;
+    border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px;
+    background: #f8fafc; color: var(--text); outline: none; transition: 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14); }
+  input[readonly] { background: #f1f5f9; color: #475569; cursor: not-allowed; }
 
-  .btn { width: 100%; padding: 11px 12px; border: none; border-radius: 10px; font-weight: 800; font-size: 13.5px; margin-top: 10px; color: #fff; cursor: pointer; transition: 0.2s; display: inline-block; text-align: center; text-decoration: none; line-height: 1.3; }
+  .btn {
+    width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
+    font-weight: 800; font-size: 13.5px; margin-top: 10px; color: #fff;
+    cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-align: center; text-decoration: none; line-height: 1.3;
+  }
+  .btn:hover { filter: brightness(0.96); }
   .btn:active { transform: scale(0.98); }
-  .btn-green { background: #16a34a; }
-  .btn-lime { background: #84cc16; color: #111827; }
-  .btn-dark { background: #111827; }
-  .btn-blue { background: #0284c7; }
-  .btn-red { background: #dc2626; }
-  .btn-gray { background: #6b7280; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-green { background: var(--primary); }
+  .btn-lime { background: var(--accent); color: #0f172a; }
+  .btn-dark { background: #0f172a; }
+  .btn-blue { background: var(--blue); }
+  .btn-red { background: var(--danger); }
+  .btn-gray { background: #64748b; }
   .btn-whatsapp { background: #22c55e; color: #fff; }
-  .btn-train { background: #0f766e; }
+  .btn-train { background: var(--teal); }
+  .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; border-radius: 8px; }
 
   /* OTP Box */
-  .otp-box { background: #eff6ff; border: 1.5px dashed #0284c7; border-radius: 12px; padding: 12px; margin-top: 12px; }
-  .otp-badge { background: #dbeafe; color: #1e40af; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; margin-top: 8px; display: none; text-align: center; }
+  .otp-box { background: #eff6ff; border: 1.5px dashed var(--blue); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .otp-badge { background: #dbeafe; color: #1e40af; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800; margin-top: 8px; display: none; text-align: center; }
 
   /* Fare Box */
-  .fare-box { border: 2px dashed #84cc16; border-radius: 12px; padding: 12px; text-align: center; background: #f7fee7; margin-top: 14px; }
+  .fare-box { border: 2px dashed var(--accent); border-radius: 12px; padding: 14px; text-align: center; background: #f7fee7; margin-top: 14px; }
   .fare-title { font-size: 13px; color: #365314; font-weight: 800; line-height: 1.4; }
-  .fare-display { font-size: clamp(22px, 6vw, 28px); font-weight: 900; color: #15803d; margin: 4px 0; }
+  .fare-display { font-size: clamp(22px, 6vw, 28px); font-weight: 900; color: var(--primary-dark); margin: 4px 0; }
+  .fare-presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .fare-chip {
+    padding: 4px 10px; border-radius: 999px; border: 1px solid #84cc16;
+    background: #fff; color: #365314; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .fare-chip:hover { background: #ecfccb; }
 
   /* Map & List Cards */
-  #map { height: 190px; width: 100%; border-radius: 10px; margin-top: 10px; border: 1px solid #cbd5e1; }
-  .status-msg { text-align: center; font-size: 12px; font-weight: 700; margin-top: 8px; color: #16a34a; line-height: 1.4; }
-  .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px; margin-top: 8px; font-size: 13px; line-height: 1.5; }
-  .time-text { font-size: 11px; color: #64748b; margin-top: 4px; display: block; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #fff; background: #16a34a; }
+  #map { height: 210px; width: 100%; border-radius: 12px; margin-top: 12px; border: 1px solid #cbd5e1; z-index: 1; }
+  .status-msg { text-align: center; font-size: 12.5px; font-weight: 700; margin-top: 8px; color: var(--primary); line-height: 1.45; min-height: 18px; }
+  .card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 13px; line-height: 1.55; }
+  .time-text { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: block; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: var(--primary); }
   .hidden { display: none !important; }
 
   /* Vehicle Filter Bar */
   .vehicle-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .v-filter-btn { flex: 1 1 calc(33.33% - 6px); padding: 7px 6px; border: 1.5px solid #16a34a; background: #fff; color: #16a34a; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; }
-  .v-filter-btn.active { background: #16a34a; color: #fff; }
+  .v-filter-btn { flex: 1 1 calc(33.33% - 6px); padding: 7px 6px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s; }
+  .v-filter-btn.active { background: var(--primary); color: #fff; }
 
   /* Live Camera, Vehicle Photo & Driver Avatar */
-  .camera-box { background: #f0fdf4; border: 2px dashed #16a34a; border-radius: 12px; padding: 12px; text-align: center; margin-top: 8px; }
+  .camera-box { background: #f0fdf4; border: 2px dashed var(--primary); border-radius: 12px; padding: 12px; text-align: center; margin-top: 8px; }
   #driverVideo { width: 100%; max-width: 240px; border-radius: 10px; background: #000; transform: scaleX(-1); margin: 8px auto; display: block; }
-  #driverPhotoPreview { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid #16a34a; margin: 8px auto; display: block; }
-  .vehicle-upload-box { background: #f8fafc; border: 2px dashed #0284c7; border-radius: 12px; padding: 12px; text-align: center; margin-top: 8px; }
-  #vehiclePhotoPreview { width: 100%; max-width: 240px; height: 135px; object-fit: cover; border-radius: 10px; border: 2px solid #0284c7; margin: 8px auto; display: block; }
-  .driver-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #16a34a; flex-shrink: 0; background: #e2e8f0; }
-  .vehicle-thumb { width: 70px; height: 52px; border-radius: 8px; object-fit: cover; border: 1.5px solid #0284c7; flex-shrink: 0; background: #e2e8f0; }
+  #driverPhotoPreview { width: 110px; height: 110px; object-fit: cover; border-radius: 50%; border: 3px solid var(--primary); margin: 8px auto; display: block; }
+  .vehicle-upload-box { background: #f8fafc; border: 2px dashed var(--blue); border-radius: 12px; padding: 12px; text-align: center; margin-top: 8px; }
+  #vehiclePhotoPreview { width: 100%; max-width: 240px; height: 135px; object-fit: cover; border-radius: 10px; border: 2px solid var(--blue); margin: 8px auto; display: block; }
+  .driver-avatar { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); flex-shrink: 0; background: #e2e8f0; }
+  .vehicle-thumb { width: 72px; height: 54px; border-radius: 8px; object-fit: cover; border: 1.5px solid var(--blue); flex-shrink: 0; background: #e2e8f0; }
   .driver-card-flex { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-  /* Alert Banner & Modal */
-  .live-alert-banner { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 460px; background: #064e3b; color: #fff; border: 2px solid #a3e635; border-radius: 12px; padding: 14px; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
-  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 12px; }
-  .modal-box { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 82vh; overflow-y: auto; }
+  /* Stats Grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (min-width: 480px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.03); }
+  .stat-val { font-size: 20px; font-weight: 900; color: var(--primary); }
+  .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+  /* Toast, Alert Banner & Modal */
+  .toast-container { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10000; width: 92%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast {
+    padding: 11px 14px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22); text-align: center; pointer-events: auto;
+    animation: slideUp 0.25s ease-out;
+  }
+  .toast-success { background: #15803d; }
+  .toast-error { background: #dc2626; }
+  .toast-info { background: #0f172a; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .live-alert-banner { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 460px; background: #064e3b; color: #fff; border: 2px solid var(--accent-light); border-radius: 12px; padding: 14px; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(2px); }
+  .modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
 </style>
 </head>
 <body>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Confirm / SOS Modal -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:380px; text-align:center;">
+    <h3 id="confirmModalTitle" style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:8px;">تصدیق کریں</h3>
+    <p id="confirmModalBody" style="font-size:13px; color:#475569; margin-bottom:16px; line-height:1.5;"></p>
+    <div id="confirmModalActions" style="display:flex; gap:8px;">
+      <button id="confirmModalOk" class="btn btn-green" style="margin-top:0;">ہاں، جاری رکھیں</button>
+      <button id="confirmModalCancel" class="btn btn-gray" style="margin-top:0;">منسوخ کریں</button>
+    </div>
+  </div>
+</div>
 
 <!-- Live Alert Banner -->
 <div id="liveAlertBanner" class="live-alert-banner hidden">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
     <strong id="alertTitle" style="font-size:14px; color:#bef264;">🔔 نیا پیغام!</strong>
-    <button onclick="closeLiveAlert()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;">✖</button>
+    <button onclick="closeLiveAlert()" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;" aria-label="بند کریں">✖</button>
   </div>
-  <p id="alertBody" style="font-size:12px; margin-bottom:10px; line-height:1.45;"></p>
-  <button id="alertWaBtn" class="btn btn-whatsapp" style="margin-top:0; padding:8px; font-size:12px;">💬 واٹس ایپ پر فوری جواب دیں</button>
+  <p id="alertBody" style="font-size:12.5px; margin-bottom:10px; line-height:1.5;"></p>
+  <button id="alertWaBtn" class="btn btn-whatsapp" style="margin-top:0; padding:8px; font-size:12.5px;">💬 واٹس ایپ پر فوری جواب دیں</button>
 </div>
 
 <!-- Broadcast Modal -->
 <div id="broadcastModal" class="modal-overlay hidden">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:10px;">
-      <h3 id="broadcastModalTitle" style="font-size:15px; color:#166534;">📲 آن لائن ممبران کو واٹس ایپ میسج بھیجیں</h3>
-      <button onclick="closeBroadcastModal()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:bold;">بند کریں</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:10px;">
+      <h3 id="broadcastModalTitle" style="font-size:15px; color:#166534; font-weight:800;">📲 آن لائن ممبران کو واٹس ایپ میسج بھیجیں</h3>
+      <button onclick="closeBroadcastModal()" class="btn btn-red btn-sm">بند کریں</button>
     </div>
-    <p id="broadcastModalDesc" style="font-size:12px; color:#555; margin-bottom:10px;"></p>
+    <p id="broadcastModalDesc" style="font-size:12.5px; color:#475569; margin-bottom:10px;"></p>
     <div id="broadcastTargetsList"></div>
   </div>
 </div>
@@ -123,7 +253,10 @@
       <p>ہر سفر، آسان سفر | بصیرپور و تمام شہروں کے لیے 24/7</p>
     </div>
   </div>
-  <button class="sos-btn" onclick="triggerSOS()">🚨 SOS</button>
+  <div class="header-actions">
+    <span id="fbConnStatus" class="conn-pill">⏳ رابطہ...</span>
+    <button class="sos-btn" onclick="triggerSOS()">🚨 SOS</button>
+  </div>
 </div>
 
 <div class="container">
@@ -146,20 +279,20 @@
     <div class="box" style="background:#f0fdf4;">
       <div class="box-title">💬 فوری سپورٹ اور ٹرین اپڈیٹ</div>
       <div style="display:flex; gap:8px;">
-        <button onclick="openWhatsApp('03422477885', 'سلام! مجھے CCab کے متعلق معلومات درکار ہیں۔')" class="btn btn-whatsapp" style="margin-top:0; font-size:12px;">📱 واٹس ایپ سپورٹ</button>
-        <button onclick="switchTab('trainTab')" class="btn btn-train" style="margin-top:0; font-size:12px;">🚆 ٹرین لائیو ٹریک</button>
+        <button onclick="openWhatsApp('03422477885', 'سلام! مجھے CCab کے متعلق معلومات درکار ہیں۔')" class="btn btn-whatsapp" style="margin-top:0; font-size:12.5px;">📱 واٹس ایپ سپورٹ</button>
+        <button onclick="switchTab('trainTab')" class="btn btn-train" style="margin-top:0; font-size:12.5px;">🚆 ٹرین لائیو ٹریک</button>
       </div>
     </div>
 
     <!-- پسنجر رجسٹریشن -->
     <div class="box" id="passengerRegBox">
       <div class="box-title">📝 نیا پسنجر رجسٹریشن فارم</div>
-      <p style="font-size:12px; color:#6b7280; margin-bottom:6px;">موبائل نمبر پر واٹس ایپ / SMS کوڈ بھیج کر تصدیق کریں:</p>
-      <label>مکمل نام *</label>
+      <p style="font-size:12px; color:#64748b; margin-bottom:6px;">موبائل نمبر پر واٹس ایپ / SMS کوڈ بھیج کر تصدیق کریں:</p>
+      <label for="pregName">مکمل نام *</label>
       <input type="text" id="pregName" placeholder="مثال: چوہدری احمد">
-      <label>موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="pregPhone" placeholder="03001234567">
-      <label>شہر / علاقہ *</label>
+      <label for="pregPhone">موبائل / WhatsApp نمبر *</label>
+      <input type="tel" id="pregPhone" placeholder="03001234567" maxlength="13">
+      <label for="pregCity">شہر / علاقہ *</label>
       <input type="text" id="pregCity" placeholder="مثال: بصیرپور">
 
       <div class="otp-box">
@@ -168,10 +301,10 @@
           <button type="button" class="btn btn-blue" id="btnSendPOtpSms" style="margin-top:0; font-size:12px; padding:9px;">✉️ SMS کوڈ بھیجیں</button>
         </div>
         <div id="pOtpDisplay" class="otp-badge"></div>
-        <label style="margin-top:8px;">6 ہندسوں کا تصدیقی کوڈ درج کریں *</label>
+        <label for="pregOtpInput" style="margin-top:8px;">6 ہندسوں کا تصدیقی کوڈ درج کریں *</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="pregOtpInput" maxlength="6" placeholder="123456" style="margin-top:0; text-align:center; font-weight:800; letter-spacing:3px;">
-          <button type="button" class="btn btn-dark" id="btnVerifyPOtp" style="margin-top:0; width:auto; padding:0 14px; font-size:12px; flex-shrink:0;">تصدیق کریں</button>
+          <button type="button" class="btn btn-dark" id="btnVerifyPOtp" style="margin-top:0; width:auto; padding:0 16px; font-size:12px; flex-shrink:0;">تصدیق کریں</button>
         </div>
         <p id="pOtpStatus" class="status-msg" style="text-align:right;"></p>
       </div>
@@ -181,9 +314,9 @@
 
     <!-- پسنجر آن لائن / آف لائن سوئچ -->
     <div class="box" id="passengerSwitchBox">
-      <div class="box-title">🟢 پسنجر آن لائن / آف لائن کنٹرول</div>
-      <label>رجسٹرڈ موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="pphoneLogin" placeholder="03001234567">
+      <div class="box-title">🟢 پسنجر لاگ ان / آن لائن کنٹرول</div>
+      <label for="pphoneLogin">رجسٹرڈ موبائل / WhatsApp نمبر *</label>
+      <input type="tel" id="pphoneLogin" placeholder="03001234567" maxlength="13">
       <div style="display:flex; gap:10px; margin-top:10px;">
         <button class="btn btn-lime" id="btnPassengerOnline" style="margin-top:0;">🟢 آن لائن ہوں</button>
         <button class="btn btn-gray hidden" id="btnPassengerOffline" style="margin-top:0;">🔴 آف لائن ہوں</button>
@@ -194,36 +327,43 @@
     <!-- پسنجر ویلکم باکس -->
     <div class="box hidden" id="passengerWelcomeBox" style="background:#f0fdf4; text-align:center;">
       <p id="passengerWelcomeMsg" style="font-weight:800; color:#166534; font-size:14px;"></p>
-      <button onclick="resetPassengerSession()" class="btn btn-gray" style="padding:6px 14px; margin-top:8px; font-size:12px; width:auto;">🔄 پروفائل تبدیل کریں</button>
+      <button onclick="resetPassengerSession()" class="btn btn-gray btn-sm" style="margin-top:8px;">🔄 پروفائل تبدیل کریں</button>
     </div>
 
     <!-- پسنجر ڈیش بورڈ -->
     <div id="passengerMainContent" class="hidden">
       <div class="box">
         <div class="box-title">📲 نئی رائیڈ آفر پوسٹ کریں</div>
-        <label>مسافر کا نام</label>
+        <label for="pname">مسافر کا نام</label>
         <input type="text" id="pname" readonly>
-        <label>موبائل نمبر</label>
+        <label for="pphone">موبائل نمبر</label>
         <input type="tel" id="pphone" readonly>
 
-        <label>گاڑی کی قسم منتخب کریں *</label>
+        <label for="pVehicleType">گاڑی کی قسم منتخب کریں *</label>
         <select id="pVehicleType">
           <option value="موٹر سائیکل">🏍️ موٹر سائیکل (Motorbike)</option>
           <option value="رکشہ">🛺 رکشہ (Rickshaw)</option>
           <option value="کار">🚗 کار (Car)</option>
-          <option value="ٹرک / بس">🚛 ٹرک / بس (Truck / Bus)</option>
+          <option value="ٹرک">🚛 ٹرک / بس (Truck / Bus)</option>
         </select>
 
-        <label>پک اپ مقام (کہاں سے) *</label>
+        <label for="pfrom">پک اپ مقام (کہاں سے) *</label>
         <input type="text" id="pfrom" list="locationsList" placeholder="پک اپ مقام لکھیں یا منتخب کریں">
 
-        <label>ڈراپ آف مقام (کہاں جانا ہے) *</label>
+        <label for="pto">ڈراپ آف مقام (کہاں جانا ہے) *</label>
         <input type="text" id="pto" list="locationsList" placeholder="منزل لکھیں یا منتخب کریں">
         <datalist id="locationsList"></datalist>
 
         <div class="fare-box">
           <div class="fare-title">💰 اپنا کرایہ پیش کریں (کم از کم Rs 100)</div>
           <div id="fareshow" class="fare-display">Rs 300</div>
+          <div class="fare-presets">
+            <button type="button" class="fare-chip" onclick="setPresetFare(150)">Rs 150</button>
+            <button type="button" class="fare-chip" onclick="setPresetFare(300)">Rs 300</button>
+            <button type="button" class="fare-chip" onclick="setPresetFare(500)">Rs 500</button>
+            <button type="button" class="fare-chip" onclick="setPresetFare(1000)">Rs 1,000</button>
+            <button type="button" class="fare-chip" onclick="setPresetFare(2500)">Rs 2,500</button>
+          </div>
           <input type="range" id="farerange" min="100" max="10000" step="50" value="300">
           <input type="number" id="farenum" value="300" min="100" style="text-align:center; font-weight:800; margin-top:6px;">
         </div>
@@ -263,7 +403,7 @@
 
   <!-- ================= ڈرائیور ٹیب ================= -->
   <div id="driverTab" class="hidden">
-    <div class="banner-card" style="background: linear-gradient(135deg, #052e16, #111827);">
+    <div class="banner-card" style="background: linear-gradient(135deg, #052e16, #0f172a);">
       <h2>🚘 CCab ڈرائیور پارٹنر</h2>
       <p>واٹس ایپ / SMS کوڈ، لائیو تصویر، شناختی کارڈ اور گاڑی کی تصویر کے ساتھ رجسٹر ہوں</p>
     </div>
@@ -271,17 +411,17 @@
     <!-- ڈرائیور رجسٹریشن فارم -->
     <div class="box" id="driverRegBox">
       <div class="box-title">📝 نیا ڈرائیور رجسٹریشن فارم</div>
-      <label>ڈرائیور کا مکمل نام *</label>
+      <label for="dname">ڈرائیور کا مکمل نام *</label>
       <input type="text" id="dname" placeholder="مثال: محمد علی">
-      <label>موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="dphoneReg" placeholder="03001234567">
-      <label>قومی شناختی کارڈ نمبر (CNIC) *</label>
-      <input type="text" id="dcnic" placeholder="مثال: 35301-1234567-1">
-      <label>لائسنس نمبر *</label>
+      <label for="dphoneReg">موبائل / WhatsApp نمبر *</label>
+      <input type="tel" id="dphoneReg" placeholder="03001234567" maxlength="13">
+      <label for="dcnic">قومی شناختی کارڈ نمبر (CNIC) *</label>
+      <input type="text" id="dcnic" placeholder="مثال: 35301-1234567-1" maxlength="15">
+      <label for="dlicense">لائسنس نمبر *</label>
       <input type="text" id="dlicense" placeholder="DL-98765">
-      <label>گاڑی نمبر *</label>
+      <label for="dvehicle">گاڑی نمبر *</label>
       <input type="text" id="dvehicle" placeholder="LEB-5678">
-      <label>گاڑی کی قسم *</label>
+      <label for="dcar">گاڑی کی قسم *</label>
       <select id="dcar">
         <option value="موٹر سائیکل">🏍️ موٹر سائیکل (Motorbike)</option>
         <option value="رکشہ">🛺 رکشہ (Rickshaw)</option>
@@ -295,10 +435,10 @@
           <button type="button" class="btn btn-blue" id="btnSendDOtpSms" style="margin-top:0; font-size:12px; padding:9px;">✉️ SMS کوڈ بھیجیں</button>
         </div>
         <div id="dOtpDisplay" class="otp-badge"></div>
-        <label style="margin-top:8px;">6 ہندسوں کا تصدیقی کوڈ درج کریں *</label>
+        <label for="dregOtpInput" style="margin-top:8px;">6 ہندسوں کا تصدیقی کوڈ درج کریں *</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="dregOtpInput" maxlength="6" placeholder="123456" style="margin-top:0; text-align:center; font-weight:800; letter-spacing:3px;">
-          <button type="button" class="btn btn-dark" id="btnVerifyDOtp" style="margin-top:0; width:auto; padding:0 14px; font-size:12px; flex-shrink:0;">تصدیق کریں</button>
+          <button type="button" class="btn btn-dark" id="btnVerifyDOtp" style="margin-top:0; width:auto; padding:0 16px; font-size:12px; flex-shrink:0;">تصدیق کریں</button>
         </div>
         <p id="dOtpStatus" class="status-msg" style="text-align:right;"></p>
       </div>
@@ -310,19 +450,19 @@
         <canvas id="driverCanvas" class="hidden"></canvas>
         <img id="driverPhotoPreview" class="hidden" alt="Driver Live Photo">
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" id="btnStartCamera" class="btn btn-blue" style="width:auto; padding:8px 14px; font-size:12px; margin-top:4px;">📷 کیمرہ آن کریں</button>
-          <button type="button" id="btnCapturePhoto" class="btn btn-green hidden" style="width:auto; padding:8px 14px; font-size:12px; margin-top:4px;">📸 تصویر کھینچیں</button>
-          <button type="button" id="btnRetakePhoto" class="btn btn-gray hidden" style="width:auto; padding:8px 14px; font-size:12px; margin-top:4px;">🔄 دوبارہ تصویر لیں</button>
+          <button type="button" id="btnStartCamera" class="btn btn-blue btn-sm">📷 کیمرہ آن کریں</button>
+          <button type="button" id="btnCapturePhoto" class="btn btn-green btn-sm hidden">📸 تصویر کھینچیں</button>
+          <button type="button" id="btnRetakePhoto" class="btn btn-gray btn-sm hidden">🔄 دوبارہ تصویر لیں</button>
         </div>
-        <p id="cameraStatus" style="font-size:11px; color:#555; margin-top:6px;"></p>
+        <p id="cameraStatus" style="font-size:11.5px; color:#475569; margin-top:6px;"></p>
       </div>
 
-      <label>گاڑی کی تصویر منتخب کریں *</label>
+      <label for="dvehiclePhotoInput">گاڑی کی تصویر منتخب کریں *</label>
       <div class="vehicle-upload-box">
         <p style="font-size:12px; color:#0369a1; margin-bottom:6px;">اپنی گاڑی / بائیک / رکشہ کی واضح تصویر منتخب کریں:</p>
         <input type="file" id="dvehiclePhotoInput" accept="image/*" style="background:#fff; padding:8px; font-size:12px;">
         <img id="vehiclePhotoPreview" class="hidden" alt="Vehicle Photo">
-        <p id="vehiclePhotoStatus" style="font-size:11px; color:#555; margin-top:6px;"></p>
+        <p id="vehiclePhotoStatus" style="font-size:11.5px; color:#475569; margin-top:6px;"></p>
       </div>
 
       <button class="btn btn-green" id="btnRegisterDriverDirect" style="margin-top:14px;">✅ ڈرائیور اکاؤنٹ رجسٹر کریں</button>
@@ -330,9 +470,9 @@
 
     <!-- ڈرائیور آن لائن / آف لائن سوئچ -->
     <div class="box" id="driverSwitchBox">
-      <div class="box-title">🟢 ڈرائیور آن لائن / آف لائن کنٹرول</div>
-      <label>رجسٹرڈ موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="dphone" placeholder="03001234567">
+      <div class="box-title">🟢 ڈرائیور لاگ ان / آن لائن کنٹرول</div>
+      <label for="dphone">رجسٹرڈ موبائل / WhatsApp نمبر *</label>
+      <input type="tel" id="dphone" placeholder="03001234567" maxlength="13">
       <div style="display:flex; gap:10px; margin-top:10px;">
         <button class="btn btn-lime" id="btnDriverOnline" style="margin-top:0;">🟢 آن لائن ہوں</button>
         <button class="btn btn-gray hidden" id="btnDriverOffline" style="margin-top:0;">🔴 آف لائن ہوں</button>
@@ -347,24 +487,29 @@
         <img id="driverWelcomeVehiclePhoto" class="hidden" style="width:96px; height:72px; border-radius:10px; object-fit:cover; border:2px solid #0284c7;" alt="Vehicle Photo">
       </div>
       <p id="driverWelcomeMsg" style="font-weight:800; color:#166534; font-size:14px;"></p>
-      <button onclick="resetDriverSession()" class="btn btn-gray" style="padding:6px 14px; margin-top:8px; font-size:12px; width:auto;">🔄 پروفائل تبدیل کریں</button>
+      <button onclick="resetDriverSession()" class="btn btn-gray btn-sm" style="margin-top:8px;">🔄 پروفائل تبدیل کریں</button>
     </div>
 
     <!-- ڈرائیور ڈیش بورڈ -->
     <div id="driverMainContent" class="hidden">
       <div class="box">
         <div class="box-title">🗺️ اپنا روٹ اور شیڈول پوسٹ کریں</div>
-        <label>شروعاتی مقام *</label>
+        <label for="dsFrom">شروعاتی مقام *</label>
         <input type="text" id="dsFrom" list="locationsList" placeholder="مثال: بصیرپور اڈا">
-        <label>آخری منزل *</label>
+        <label for="dsTo">آخری منزل *</label>
         <input type="text" id="dsTo" list="locationsList" placeholder="مثال: لاہور">
-        <label>درمیانی اسٹاپس (اختیاری)</label>
+        <label for="dsStops">درمیانی اسٹاپس (اختیاری)</label>
         <input type="text" id="dsStops" placeholder="مثال: اوکاڑہ، ساہیوال">
-        <label>روانہ ہونے کا وقت اور تاریخ *</label>
+        <label for="dsTime">روانہ ہونے کا وقت اور تاریخ *</label>
         <input type="datetime-local" id="dsTime">
-        <label>کرایہ (روپے)</label>
-        <input type="number" id="dsFare" placeholder="500">
+        <label for="dsFare">کرایہ (روپے)</label>
+        <input type="number" id="dsFare" placeholder="500" min="50">
         <button class="btn btn-green" id="btnPostSchedule">📌 روٹ پوسٹ کریں</button>
+      </div>
+
+      <div class="box">
+        <div class="box-title">📌 میرے پوسٹ کردہ روٹس</div>
+        <div id="myDriverSchedules"></div>
       </div>
 
       <div class="box">
@@ -388,7 +533,7 @@
 
     <div class="box">
       <div class="box-title" style="border-right-color:#0f766e;">📍 ٹرین سرچ کریں</div>
-      <input type="text" id="trainSearchInput" onkeyup="filterTrains()" placeholder="🔍 ٹرین کا نام یا کوڈ لکھیں (مثال: بلھے شاہ، فرید)...">
+      <input type="text" id="trainSearchInput" placeholder="🔍 ٹرین کا نام یا کوڈ لکھیں (مثال: بلھے شاہ، فرید)...">
       <div id="trainScheduleList" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -397,31 +542,40 @@
   <div id="adminTab" class="hidden">
     <div class="box" id="adminLoginBox">
       <div class="box-title">🔒 ایڈمن لاگ ان</div>
-      <label>یوزر نیم</label>
+      <label for="auser">یوزر نیم</label>
       <input type="text" id="auser" placeholder="یوزر نیم درج کریں">
-      <label>پاس ورڈ</label>
+      <label for="apass">پاس ورڈ</label>
       <input type="password" id="apass" placeholder="پاس ورڈ درج کریں">
       <button class="btn btn-dark" id="btnAdminLogin">لاگ ان کریں</button>
       <p id="astatus" class="status-msg"></p>
     </div>
 
     <div id="adminContent" class="hidden">
-      <div style="text-align:left; margin-bottom:10px;">
-        <button onclick="adminLogout()" class="btn btn-red" style="padding:6px 12px; font-size:12px; width:auto;">🔒 لاگ آؤٹ</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:16px; font-weight:800; color:#0f172a;">🛡️ ایڈمن ڈیش بورڈ</h3>
+        <button onclick="adminLogout()" class="btn btn-red btn-sm">🔒 لاگ آؤٹ</button>
+      </div>
+
+      <!-- Admin Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div id="statPassengers" class="stat-val">0</div><div class="stat-lbl">کل مسافر</div></div>
+        <div class="stat-card"><div id="statDrivers" class="stat-val">0</div><div class="stat-lbl">کل ڈرائیورز</div></div>
+        <div class="stat-card"><div id="statOnlineDrivers" class="stat-val" style="color:#0284c7;">0</div><div class="stat-lbl">آن لائن ڈرائیورز</div></div>
+        <div class="stat-card"><div id="statOpenRides" class="stat-val" style="color:#d97706;">0</div><div class="stat-lbl">فعال رائیڈز</div></div>
       </div>
 
       <div class="box">
-        <div class="box-title" onclick="toggleAdminSection('secTrainAdmin')">🚆 ٹرین اسٹیٹس مینج کریں <span>🔽</span></div>
+        <div class="box-title clickable" onclick="toggleAdminSection('secTrainAdmin', this)">🚆 ٹرین اسٹیٹس مینج کریں <span class="sec-arrow">🔽</span></div>
         <div id="secTrainAdmin" class="collapsible-content hidden"><div id="adminTrainList"></div></div>
       </div>
 
       <div class="box">
-        <div class="box-title" onclick="toggleAdminSection('secPassengers')">👥 رجسٹرڈ مسافر <span>🔽</span></div>
+        <div class="box-title clickable" onclick="toggleAdminSection('secPassengers', this)">👥 رجسٹرڈ مسافر <span class="sec-arrow">🔽</span></div>
         <div id="secPassengers" class="collapsible-content hidden"><div id="adminPassengers"></div></div>
       </div>
 
       <div class="box">
-        <div class="box-title" onclick="toggleAdminSection('secDrivers')">🚘 رجسٹرڈ ڈرائیورز <span>🔽</span></div>
+        <div class="box-title clickable" onclick="toggleAdminSection('secDrivers', this)">🚘 رجسٹرڈ ڈرائیورز <span class="sec-arrow">🔽</span></div>
         <div id="secDrivers" class="collapsible-content hidden">
           <div class="vehicle-filter-bar" id="adminDriverFilterBar">
             <button class="v-filter-btn active" onclick="filterAdminDrivers('ALL', this)">تمام</button>
@@ -435,17 +589,17 @@
       </div>
 
       <div class="box">
-        <div class="box-title" onclick="toggleAdminSection('secRidesOffers')">📊 تمام رائیڈز اور روٹ آفرز <span>🔽</span></div>
+        <div class="box-title clickable" onclick="toggleAdminSection('secRidesOffers', this)">📊 تمام رائیڈز اور روٹ آفرز <span class="sec-arrow">🔽</span></div>
         <div id="secRidesOffers" class="collapsible-content hidden">
-          <div style="font-weight:bold; color:#16a34a; margin-bottom:4px;">مسافروں کی رائیڈز:</div>
+          <div style="font-weight:800; color:#16a34a; margin-bottom:4px;">مسافروں کی رائیڈز:</div>
           <div id="adminPassengerRidesView"></div>
-          <div style="font-weight:bold; color:#0284c7; margin-top:12px; margin-bottom:4px;">ڈرائیورز روٹ آفرز:</div>
+          <div style="font-weight:800; color:#0284c7; margin-top:12px; margin-bottom:4px;">ڈرائیورز روٹ آفرز:</div>
           <div id="adminDriverSchedulesView"></div>
         </div>
       </div>
 
       <div class="box">
-        <div class="box-title" onclick="toggleAdminSection('secBlocked')">🚫 بلاک لسٹ <span>🔽</span></div>
+        <div class="box-title clickable" onclick="toggleAdminSection('secBlocked', this)">🚫 بلاک لسٹ <span class="sec-arrow">🔽</span></div>
         <div id="secBlocked" class="collapsible-content hidden"><div id="blockedList"></div></div>
       </div>
     </div>
@@ -476,6 +630,92 @@ const appLoadTime = Date.now();
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 24 24' fill='%2316a34a'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 4-6 8-6s8 2 8 6'/></svg>";
 const DEFAULT_VEHICLE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 24 24' fill='%230284c7'><path d='M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 0 1 5 14.5 1.5 1.5 0 0 1 6.5 13 1.5 1.5 0 0 1 8 14.5 1.5 1.5 0 0 1 6.5 16M18.92 6c-.2-.58-.76-1-1.42-1h-11c-.66 0-1.22.42-1.42 1L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-6z'/></svg>";
 
+// --- Safe Storage Helpers ---
+const memStore = {};
+function safeGetStorage(key) {
+  try { return localStorage.getItem(key); } catch { return memStore[key] ?? null; }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, val); } catch { memStore[key] = val; }
+}
+function safeRemoveStorage(key) {
+  try { localStorage.removeItem(key); } catch { delete memStore[key]; }
+}
+
+// --- Sanitization & Formatting Helpers ---
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizePhone(raw) {
+  let digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (digits.startsWith('923') && digits.length === 12) digits = '0' + digits.slice(2);
+  return digits;
+}
+
+function isValidPkPhone(phone) {
+  return /^03\d{9}$/.test(normalizePhone(phone));
+}
+
+function formatPkPhone(phone) {
+  const clean = normalizePhone(phone);
+  if (clean.startsWith('0')) return '92' + clean.substring(1);
+  return clean;
+}
+
+// --- UI Feedback: Toast & Confirm Modal ---
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3400);
+}
+
+function showConfirmModal(title, body, onConfirm, okText = 'ہاں، جاری رکھیں', okClass = 'btn-green') {
+  const modal = document.getElementById('confirmModal');
+  const titleEl = document.getElementById('confirmModalTitle');
+  const bodyEl = document.getElementById('confirmModalBody');
+  const okBtn = document.getElementById('confirmModalOk');
+  const cancelBtn = document.getElementById('confirmModalCancel');
+  if (!modal) return;
+  titleEl.textContent = title;
+  bodyEl.textContent = body;
+  okBtn.textContent = okText;
+  okBtn.className = `btn ${okClass}`;
+  okBtn.style.marginTop = '0';
+  modal.classList.remove('hidden');
+
+  const cleanup = () => {
+    modal.classList.add('hidden');
+    okBtn.onclick = null;
+    cancelBtn.onclick = null;
+  };
+  okBtn.onclick = () => { cleanup(); if (onConfirm) onConfirm(); };
+  cancelBtn.onclick = cleanup;
+}
+
+// --- Firebase Connection Status ---
+const connPill = document.getElementById('fbConnStatus');
+onValue(ref(db, '.info/connected'), snap => {
+  if (!connPill) return;
+  if (snap.val() === true) {
+    connPill.textContent = '🟢 لائیو';
+    connPill.style.background = 'rgba(22, 163, 74, 0.35)';
+  } else {
+    connPill.textContent = '🔴 آف لائن';
+    connPill.style.background = 'rgba(220, 38, 38, 0.45)';
+  }
+});
+
+// --- Locations Datalist ---
 const locations = [
   "Basirpur بصیرپور", "Faisalabad فیصل آباد", "Multan ملتان", "Gujranwala گوجرانوالہ",
   "Rawalpindi راولپنڈی", "Islamabad اسلام آباد", "Lahore لاہور", "Sahiwal ساہیوال",
@@ -483,7 +723,6 @@ const locations = [
   "Haveli Lakha حویلی لکھا", "Mandi Ahmad Abad منڈی احمد آباد", "Lari Adda Basirpur لاری اڈا",
   "Railway Station ریلوے اسٹیشن", "Azam Chowk اعظم چوک", "Gilani Chowk گیلانی چوک"
 ];
-
 const locationsListEl = document.getElementById('locationsList');
 if (locationsListEl) {
   locations.forEach(loc => locationsListEl.appendChild(new Option(loc, loc)));
@@ -499,98 +738,92 @@ function generateSixDigitOtp() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-function formatPkPhone(phone) {
-  let clean = (phone || '').replace(/[^0-9]/g, '');
-  if (clean.startsWith('0')) clean = '92' + clean.substring(1);
-  return clean;
-}
-
 function sendOtpViaChannel(phone, code, roleUr, channel) {
   const formatted = formatPkPhone(phone);
   const msg = `Chaudhry Cab (CCab) میں ${roleUr} رجسٹریشن کے لیے آپ کا تصدیقی کوڈ ہے: ${code}`;
   if (channel === 'whatsapp') {
     const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
-    const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!win) window.location.href = `whatsapp://send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   } else {
     window.location.href = `sms:+${formatted}?body=${encodeURIComponent(msg)}`;
   }
 }
 
-document.getElementById('btnSendPOtpWa')?.addEventListener('click', () => {
-  const phone = document.getElementById('pregPhone').value.trim();
-  if (!phone) { alert('پہلے موبائل نمبر درج کریں!'); return; }
-  pGeneratedOtp = generateSixDigitOtp();
+document.getElementById('pregPhone')?.addEventListener('input', () => {
   pOtpVerified = false;
+  pGeneratedOtp = "";
   const disp = document.getElementById('pOtpDisplay');
-  disp.style.display = 'block';
-  disp.innerText = `🔐 آپ کا کوڈ: ${pGeneratedOtp}`;
-  document.getElementById('pOtpStatus').innerText = '📲 واٹس ایپ کوڈ بھیج دیا گیا، کوڈ درج کر کے تصدیق کریں۔';
-  sendOtpViaChannel(phone, pGeneratedOtp, 'پسنجر', 'whatsapp');
+  if (disp) disp.style.display = 'none';
+  const st = document.getElementById('pOtpStatus');
+  if (st) st.textContent = '';
 });
 
-document.getElementById('btnSendPOtpSms')?.addEventListener('click', () => {
-  const phone = document.getElementById('pregPhone').value.trim();
-  if (!phone) { alert('پہلے موبائل نمبر درج کریں!'); return; }
-  pGeneratedOtp = generateSixDigitOtp();
-  pOtpVerified = false;
-  const disp = document.getElementById('pOtpDisplay');
-  disp.style.display = 'block';
-  disp.innerText = `🔐 آپ کا کوڈ: ${pGeneratedOtp}`;
-  document.getElementById('pOtpStatus').innerText = '✉️ SMS کوڈ تیار ہے، کوڈ درج کر کے تصدیق کریں۔';
-  sendOtpViaChannel(phone, pGeneratedOtp, 'پسنجر', 'sms');
+document.getElementById('dphoneReg')?.addEventListener('input', () => {
+  dOtpVerified = false;
+  dGeneratedOtp = "";
+  const disp = document.getElementById('dOtpDisplay');
+  if (disp) disp.style.display = 'none';
+  const st = document.getElementById('dOtpStatus');
+  if (st) st.textContent = '';
 });
+
+function handleSendOtp(role, channel) {
+  const isPassenger = role === 'passenger';
+  const phoneInput = document.getElementById(isPassenger ? 'pregPhone' : 'dphoneReg');
+  const rawPhone = phoneInput?.value.trim() || '';
+  if (!isValidPkPhone(rawPhone)) {
+    showToast('درست پاکستانی موبائل نمبر درج کریں (مثال: 03001234567)', 'error');
+    return;
+  }
+  const code = generateSixDigitOtp();
+  if (isPassenger) { pGeneratedOtp = code; pOtpVerified = false; }
+  else { dGeneratedOtp = code; dOtpVerified = false; }
+
+  const disp = document.getElementById(isPassenger ? 'pOtpDisplay' : 'dOtpDisplay');
+  disp.style.display = 'block';
+  disp.textContent = `🔐 تصدیقی کوڈ: ${code}`;
+  const st = document.getElementById(isPassenger ? 'pOtpStatus' : 'dOtpStatus');
+  st.style.color = '#0284c7';
+  st.textContent = channel === 'whatsapp'
+    ? '📲 واٹس ایپ کوڈ تیار ہے، نیچے کوڈ درج کر کے تصدیق کریں۔'
+    : '✉️ SMS کوڈ تیار ہے، نیچے کوڈ درج کر کے تصدیق کریں۔';
+
+  sendOtpViaChannel(rawPhone, code, isPassenger ? 'پسنجر' : 'ڈرائیور', channel);
+}
+
+document.getElementById('btnSendPOtpWa')?.addEventListener('click', () => handleSendOtp('passenger', 'whatsapp'));
+document.getElementById('btnSendPOtpSms')?.addEventListener('click', () => handleSendOtp('passenger', 'sms'));
+document.getElementById('btnSendDOtpWa')?.addEventListener('click', () => handleSendOtp('driver', 'whatsapp'));
+document.getElementById('btnSendDOtpSms')?.addEventListener('click', () => handleSendOtp('driver', 'sms'));
 
 document.getElementById('btnVerifyPOtp')?.addEventListener('click', () => {
   const entered = document.getElementById('pregOtpInput').value.trim();
   const st = document.getElementById('pOtpStatus');
-  if (!pGeneratedOtp) { st.innerText = '⚠️ پہلے کوڈ بھیجیں!'; st.style.color = '#dc2626'; return; }
+  if (!pGeneratedOtp) { st.textContent = '⚠️ پہلے کوڈ بھیجیں!'; st.style.color = '#dc2626'; return; }
   if (entered === pGeneratedOtp) {
     pOtpVerified = true;
-    st.innerText = '✅ کوڈ کی کامیاب تصدیق ہو گئی!';
+    st.textContent = '✅ کوڈ کی کامیاب تصدیق ہو گئی!';
     st.style.color = '#16a34a';
+    showToast('نمبر کی تصدیق ہو گئی', 'success');
   } else {
     pOtpVerified = false;
-    st.innerText = '❌ کوڈ غلط ہے، دوبارہ کوشش کریں!';
+    st.textContent = '❌ کوڈ غلط ہے، دوبارہ کوشش کریں!';
     st.style.color = '#dc2626';
   }
-});
-
-document.getElementById('btnSendDOtpWa')?.addEventListener('click', () => {
-  const phone = document.getElementById('dphoneReg').value.trim();
-  if (!phone) { alert('پہلے موبائل نمبر درج کریں!'); return; }
-  dGeneratedOtp = generateSixDigitOtp();
-  dOtpVerified = false;
-  const disp = document.getElementById('dOtpDisplay');
-  disp.style.display = 'block';
-  disp.innerText = `🔐 آپ کا کوڈ: ${dGeneratedOtp}`;
-  document.getElementById('dOtpStatus').innerText = '📲 واٹس ایپ کوڈ بھیج دیا گیا، کوڈ درج کر کے تصدیق کریں۔';
-  sendOtpViaChannel(phone, dGeneratedOtp, 'ڈرائیور', 'whatsapp');
-});
-
-document.getElementById('btnSendDOtpSms')?.addEventListener('click', () => {
-  const phone = document.getElementById('dphoneReg').value.trim();
-  if (!phone) { alert('پہلے موبائل نمبر درج کریں!'); return; }
-  dGeneratedOtp = generateSixDigitOtp();
-  dOtpVerified = false;
-  const disp = document.getElementById('dOtpDisplay');
-  disp.style.display = 'block';
-  disp.innerText = `🔐 آپ کا کوڈ: ${dGeneratedOtp}`;
-  document.getElementById('dOtpStatus').innerText = '✉️ SMS کوڈ تیار ہے، کوڈ درج کر کے تصدیق کریں۔';
-  sendOtpViaChannel(phone, dGeneratedOtp, 'ڈرائیور', 'sms');
 });
 
 document.getElementById('btnVerifyDOtp')?.addEventListener('click', () => {
   const entered = document.getElementById('dregOtpInput').value.trim();
   const st = document.getElementById('dOtpStatus');
-  if (!dGeneratedOtp) { st.innerText = '⚠️ پہلے کوڈ بھیجیں!'; st.style.color = '#dc2626'; return; }
+  if (!dGeneratedOtp) { st.textContent = '⚠️ پہلے کوڈ بھیجیں!'; st.style.color = '#dc2626'; return; }
   if (entered === dGeneratedOtp) {
     dOtpVerified = true;
-    st.innerText = '✅ کوڈ کی کامیاب تصدیق ہو گئی!';
+    st.textContent = '✅ کوڈ کی کامیاب تصدیق ہو گئی!';
     st.style.color = '#16a34a';
+    showToast('نمبر کی تصدیق ہو گئی', 'success');
   } else {
     dOtpVerified = false;
-    st.innerText = '❌ کوڈ غلط ہے، دوبارہ کوشش کریں!';
+    st.textContent = '❌ کوڈ غلط ہے، دوبارہ کوشش کریں!';
     st.style.color = '#dc2626';
   }
 });
@@ -621,13 +854,13 @@ function stopCameraStream() {
 
 async function startDriverCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    cameraStatus.innerText = "❌ یہ براؤزر کیمرے کو سپورٹ نہیں کرتا۔";
-    cameraStatus.style.color = "red";
+    cameraStatus.textContent = "❌ یہ براؤزر کیمرے کو سپورٹ نہیں کرتا۔";
+    cameraStatus.style.color = "#dc2626";
     return;
   }
   try {
     stopCameraStream();
-    cameraStatus.innerText = "⏳ کیمرہ آن ہو رہا ہے...";
+    cameraStatus.textContent = "⏳ کیمرہ آن ہو رہا ہے...";
     cameraStatus.style.color = "#166534";
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
@@ -639,10 +872,10 @@ async function startDriverCamera() {
     btnStartCamera.classList.add('hidden');
     btnRetakePhoto.classList.add('hidden');
     btnCapturePhoto.classList.remove('hidden');
-    cameraStatus.innerText = "📷 کیمرہ آن ہے! 'تصویر کھینچیں' دبائیں۔";
-  } catch (err) {
-    cameraStatus.innerText = "❌ کیمرے کی اجازت درکار ہے (HTTPS لازمی ہے)۔";
-    cameraStatus.style.color = "red";
+    cameraStatus.textContent = "📷 کیمرہ آن ہے! 'تصویر کھینچیں' دبائیں۔";
+  } catch {
+    cameraStatus.textContent = "❌ کیمرے کی اجازت درکار ہے (HTTPS لازمی ہے)۔";
+    cameraStatus.style.color = "#dc2626";
   }
 }
 
@@ -667,7 +900,7 @@ btnCapturePhoto?.addEventListener('click', () => {
   driverPhotoPreview.classList.remove('hidden');
   btnCapturePhoto.classList.add('hidden');
   btnRetakePhoto.classList.remove('hidden');
-  cameraStatus.innerText = "✅ لائیو تصویر محفوظ ہو گئی!";
+  cameraStatus.textContent = "✅ لائیو تصویر محفوظ ہو گئی!";
   cameraStatus.style.color = "#16a34a";
 });
 
@@ -693,7 +926,7 @@ dvehiclePhotoInput?.addEventListener('change', (e) => {
       capturedVehiclePhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
       vehiclePhotoPreview.src = capturedVehiclePhotoBase64;
       vehiclePhotoPreview.classList.remove('hidden');
-      vehiclePhotoStatus.innerText = "✅ گاڑی کی تصویر منتخب ہو گئی!";
+      vehiclePhotoStatus.textContent = "✅ گاڑی کی تصویر منتخب ہو گئی!";
       vehiclePhotoStatus.style.color = "#0284c7";
     };
     img.src = ev.target.result;
@@ -714,7 +947,9 @@ onValue(ref(db, 'trainsStatus'), snap => {
   if (serverData) {
     globalTrainsData = Object.values(serverData);
   } else {
-    globalTrainsData.forEach(t => set(ref(db, 'trainsStatus/' + t.code.replace(/[^a-zA-Z0-9]/g, '_')), t));
+    globalTrainsData.forEach(t => {
+      set(ref(db, 'trainsStatus/' + t.code.replace(/[^a-zA-Z0-9]/g, '_')), t).catch(() => {});
+    });
   }
   renderTrainsUI();
   renderAdminTrainsUI();
@@ -725,17 +960,21 @@ function renderTrainsUI() {
   const container = document.getElementById('trainScheduleList');
   if (!container) return;
   const filtered = globalTrainsData.filter(t =>
-    t.name.toLowerCase().includes(query) || t.route.toLowerCase().includes(query) || t.code.toLowerCase().includes(query)
+    (t.name || '').toLowerCase().includes(query) ||
+    (t.route || '').toLowerCase().includes(query) ||
+    (t.code || '').toLowerCase().includes(query)
   );
   container.innerHTML = filtered.length ? filtered.map(t => `
     <div class="card" style="border-right:4px solid #0f766e; background:#f0fdfa;">
-      <b>🚆 ${t.name}</b> <span class="badge" style="background:#0f766e;">${t.code}</span><br>
-      <span style="font-size:12px;">روٹ: ${t.route}</span><br>
-      <span style="font-size:12px; color:#1e40af;">🕒 ${t.timing} | ⏳ ${t.delay}</span><br>
-      <span style="font-size:12px; color:#047857; font-weight:bold;">📍 ${t.liveLoc}</span>
+      <b>🚆 ${escapeHtml(t.name)}</b> <span class="badge" style="background:#0f766e;">${escapeHtml(t.code)}</span><br>
+      <span style="font-size:12px;">روٹ: ${escapeHtml(t.route)}</span><br>
+      <span style="font-size:12px; color:#1e40af;">🕒 ${escapeHtml(t.timing)} | ⏳ ${escapeHtml(t.delay)}</span><br>
+      <span style="font-size:12px; color:#047857; font-weight:bold;">📍 ${escapeHtml(t.liveLoc)}</span>
     </div>
-  `).join('') : '<p style="font-size:12px; color:#666; text-align:center;">کوئی ٹرین نہیں ملی۔</p>';
+  `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی ٹرین نہیں ملی۔</p>';
 }
+
+document.getElementById('trainSearchInput')?.addEventListener('input', renderTrainsUI);
 
 function renderAdminTrainsUI() {
   const adminContainer = document.getElementById('adminTrainList');
@@ -744,47 +983,48 @@ function renderAdminTrainsUI() {
     const key = t.code.replace(/[^a-zA-Z0-9]/g, '_');
     return `
       <div class="card">
-        <b>🚆 ${t.name}</b>
-        <label>موجودہ لوکیشن:</label><input type="text" id="adminLiveLoc_${key}" value="${t.liveLoc}">
-        <label>اسٹیٹس / تاخیر:</label><input type="text" id="adminDelay_${key}" value="${t.delay}">
-        <label>وقت:</label><input type="text" id="adminTiming_${key}" value="${t.timing}">
-        <button onclick="updateTrainByAdmin('${key}')" class="btn btn-train" style="padding:8px; font-size:12px;">💾 اپڈیٹ کریں</button>
+        <b>🚆 ${escapeHtml(t.name)}</b>
+        <label>موجودہ لوکیشن:</label><input type="text" id="adminLiveLoc_${escapeHtml(key)}" value="${escapeHtml(t.liveLoc)}">
+        <label>اسٹیٹس / تاخیر:</label><input type="text" id="adminDelay_${escapeHtml(key)}" value="${escapeHtml(t.delay)}">
+        <label>وقت:</label><input type="text" id="adminTiming_${escapeHtml(key)}" value="${escapeHtml(t.timing)}">
+        <button onclick="updateTrainByAdmin('${escapeHtml(key)}')" class="btn btn-train" style="padding:8px; font-size:12px;">💾 اپڈیٹ کریں</button>
       </div>
     `;
   }).join('');
 }
 
-window.updateTrainByAdmin = function(key) {
+window.updateTrainByAdmin = async function(key) {
   const trainObj = globalTrainsData.find(t => t.code.replace(/[^a-zA-Z0-9]/g, '_') === key);
   if (!trainObj) return;
   const liveLoc = document.getElementById(`adminLiveLoc_${key}`).value.trim();
   const delay = document.getElementById(`adminDelay_${key}`).value.trim();
   const timing = document.getElementById(`adminTiming_${key}`).value.trim();
-  if (!liveLoc || !delay || !timing) { alert('تمام فیلڈز پر کریں!'); return; }
-  set(ref(db, 'trainsStatus/' + key), { ...trainObj, liveLoc, delay, timing })
-    .then(() => alert('✅ ٹرین اسٹیٹس اپڈیٹ ہو گیا!'));
+  if (!liveLoc || !delay || !timing) { showToast('تمام فیلڈز پر کریں!', 'error'); return; }
+  try {
+    await set(ref(db, 'trainsStatus/' + key), { ...trainObj, liveLoc, delay, timing });
+    showToast('✅ ٹرین اسٹیٹس اپڈیٹ ہو گیا!', 'success');
+  } catch {
+    showToast('❌ اپڈیٹ کرنے میں خرابی آئی۔', 'error');
+  }
 };
-
-window.filterTrains = renderTrainsUI;
 
 window.openPlayStoreApp = function() {
   const pkg = "com.apps.tmt";
-  const intentUrl = `intent://details?id=${pkg}#Intent;package=com.android.vending;scheme=market;end;`;
   const webUrl = `https://play.google.com/store/apps/details?id=${pkg}`;
-  const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
-  setTimeout(() => { if (!win || win.closed) window.open(webUrl, '_blank', 'noopener,noreferrer'); }, 500);
+  window.open(webUrl, '_blank', 'noopener,noreferrer');
 };
 
-// --- Fare Slider ---
+// --- Fare Slider & Presets ---
 let fare = 300;
 const rg = document.getElementById('farerange'), nm = document.getElementById('farenum'), sh = document.getElementById('fareshow');
 function syncFare(v) {
-  fare = parseInt(v) || 100;
+  fare = parseInt(v, 10) || 100;
   if (fare < 100) fare = 100;
-  if (rg) rg.value = fare;
+  if (rg) rg.value = Math.min(10000, fare);
   if (nm) nm.value = fare;
-  if (sh) sh.innerText = 'Rs ' + fare;
+  if (sh) sh.textContent = 'Rs ' + fare.toLocaleString('en-US');
 }
+window.setPresetFare = function(val) { syncFare(val); };
 rg?.addEventListener('input', e => syncFare(e.target.value));
 nm?.addEventListener('input', e => syncFare(e.target.value));
 
@@ -799,27 +1039,37 @@ window.switchTab = function(tabId) {
   if (tabId === 'driverTab') btns[1]?.classList.add('active');
   if (tabId === 'trainTab') { btns[2]?.classList.add('active'); renderTrainsUI(); }
   if (tabId === 'adminTab') btns[3]?.classList.add('active');
-  if (tabId === 'passengerTab' && map) setTimeout(() => map.invalidateSize(), 200);
+  if (tabId === 'passengerTab' && map) setTimeout(() => map.invalidateSize(), 220);
 };
 
-window.toggleAdminSection = function(id) {
+window.toggleAdminSection = function(id, titleEl) {
   ['secTrainAdmin', 'secPassengers', 'secDrivers', 'secRidesOffers', 'secBlocked'].forEach(secId => {
     const el = document.getElementById(secId);
     if (!el) return;
     if (secId === id) el.classList.toggle('hidden');
     else el.classList.add('hidden');
   });
+  document.querySelectorAll('#adminContent .sec-arrow').forEach(sp => { sp.textContent = '🔽'; });
+  const target = document.getElementById(id);
+  const arrow = titleEl?.querySelector('.sec-arrow');
+  if (arrow && target && !target.classList.contains('hidden')) arrow.textContent = '🔼';
 };
 
 window.triggerSOS = function() {
-  if (confirm("🚨 کیا آپ ایمرجنسی SOS کال (15) کرنا چاہتے ہیں؟")) window.location.href = "tel:15";
+  showConfirmModal(
+    '🚨 ایمرجنسی SOS کال',
+    'کیا آپ فوری طور پر پولیس ہیلپ لائن (15) پر کال کرنا چاہتے ہیں؟',
+    () => { window.location.href = "tel:15"; },
+    '📞 15 پر کال کریں',
+    'btn-red'
+  );
 };
 
 function showLiveAlert(title, body, waPhone, waText) {
   const banner = document.getElementById('liveAlertBanner');
   if (!banner) return;
-  document.getElementById('alertTitle').innerText = title;
-  document.getElementById('alertBody').innerText = body;
+  document.getElementById('alertTitle').textContent = title;
+  document.getElementById('alertBody').textContent = body;
   document.getElementById('alertWaBtn').onclick = () => { openWhatsApp(waPhone, waText); closeLiveAlert(); };
   banner.classList.remove('hidden');
 }
@@ -828,48 +1078,92 @@ window.closeLiveAlert = () => document.getElementById('liveAlertBanner')?.classL
 window.closeBroadcastModal = () => document.getElementById('broadcastModal')?.classList.add('hidden');
 
 function openBroadcastModal(title, desc, targets, messageText) {
-  document.getElementById('broadcastModalTitle').innerText = title;
-  document.getElementById('broadcastModalDesc').innerText = desc;
+  document.getElementById('broadcastModalTitle').textContent = title;
+  document.getElementById('broadcastModalDesc').textContent = desc;
   const listDiv = document.getElementById('broadcastTargetsList');
-  listDiv.innerHTML = (!targets || !targets.length)
-    ? '<p style="font-size:12px; color:#dc2626; text-align:center;">اس وقت کوئی آن لائن ممبر نہیں ہے۔</p>'
-    : targets.map(t => `
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center; background:#f0fdf4;">
-        <div><b>${t.name}</b><br><span style="font-size:11px; color:#555;">${t.info} | 📞 ${t.phone}</span></div>
-        <button onclick="openWhatsApp('${t.phone}', \`${messageText.replace(/`/g, "'")}\`)" class="btn btn-whatsapp" style="width:auto; padding:6px 12px; margin-top:0; font-size:12px;">💬 میسج</button>
+  if (!targets || !targets.length) {
+    listDiv.innerHTML = '<p style="font-size:12.5px; color:#dc2626; text-align:center;">اس وقت کوئی آن لائن ممبر موجود نہیں ہے۔</p>';
+  } else {
+    listDiv.innerHTML = targets.map(t => `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f0fdf4;">
+        <div><b>${escapeHtml(t.name)}</b><br><span style="font-size:11.5px; color:#475569;">${escapeHtml(t.info)} | 📞 ${escapeHtml(t.phone)}</span></div>
+        <button type="button" class="btn btn-whatsapp btn-sm broadcast-wa-btn" data-phone="${escapeHtml(t.phone)}">💬 میسج</button>
       </div>
     `).join('');
+    listDiv.querySelectorAll('.broadcast-wa-btn').forEach(btn => {
+      btn.addEventListener('click', () => openWhatsApp(btn.dataset.phone, messageText));
+    });
+  }
   document.getElementById('broadcastModal').classList.remove('hidden');
 }
 
 window.openWhatsApp = function(phone, text) {
   const cleanPhone = formatPkPhone(phone);
   const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
-  const win = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!win) window.location.href = `whatsapp://send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
 };
 
 // --- Map & Sessions ---
 let map, marker, userLat, userLng;
 let blockedPhones = {};
 let allRegisteredDriversList = [];
+let allRegisteredPassengersList = [];
 let allOnlineDriversList = [];
 let allOnlinePassengersList = [];
+let allBookingsList = [];
 let currentVehicleFilter = 'ALL';
 let currentAdminDriverFilter = 'ALL';
 
-onValue(ref(db, 'blocked'), snap => { blockedPhones = snap.val() || {}; });
+function updateAdminStats() {
+  const pEl = document.getElementById('statPassengers');
+  const dEl = document.getElementById('statDrivers');
+  const odEl = document.getElementById('statOnlineDrivers');
+  const orEl = document.getElementById('statOpenRides');
+  if (pEl) pEl.textContent = allRegisteredPassengersList.length;
+  if (dEl) dEl.textContent = allRegisteredDriversList.length;
+  if (odEl) odEl.textContent = allOnlineDriversList.length;
+  if (orEl) orEl.textContent = allBookingsList.filter(b => b.status === 'Open Offer' && !isBlocked(b.phone)).length;
+}
+
 function isBlocked(ph) { return !!blockedPhones[ph]?.blocked; }
+
+onValue(ref(db, 'blocked'), snap => {
+  blockedPhones = snap.val() || {};
+  renderBlockedList();
+  renderAdminDrivers();
+  renderAdminPassengers();
+  updateAdminStats();
+});
+
+function renderBlockedList() {
+  const blockedEl = document.getElementById('blockedList');
+  if (!blockedEl) return;
+  const keys = Object.keys(blockedPhones);
+  blockedEl.innerHTML = keys.length ? Object.values(blockedPhones).map(b => `
+    <div class="card" style="background:#fee2e2; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <span><b>${escapeHtml(b.phone)}</b> (${escapeHtml(b.type)})</span>
+      <div style="display:flex; gap:6px;">
+        <button onclick="unblockUser('${escapeHtml(b.phone)}')" class="btn btn-green btn-sm">ان بلاک</button>
+        <button onclick="removeBlockedPermanently('${escapeHtml(b.phone)}')" class="btn btn-red btn-sm">🗑️ مکمل حذف</button>
+      </div>
+    </div>
+  `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی نمبر بلاک نہیں۔</p>';
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const mapEl = document.getElementById('map');
   if (mapEl && typeof L !== 'undefined') {
     map = L.map('map').setView([30.5786, 73.8385], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri'
+    }).addTo(map);
+    marker = L.marker([30.5786, 73.8385]).addTo(map).bindPopup("بصیرپور (Basirpur)");
   }
+  renderTrainsUI();
   checkPassengerSession();
   checkDriverSession();
-  if (localStorage.getItem('ccab_admin_logged') === 'true') {
+  if (safeGetStorage('ccab_admin_logged') === 'true') {
     document.getElementById('adminLoginBox')?.classList.add('hidden');
     document.getElementById('adminContent')?.classList.remove('hidden');
   }
@@ -877,42 +1171,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // --- Passenger Registration & Online Toggle ---
 async function checkPassengerSession() {
-  const saved = localStorage.getItem('ccab_pphone');
+  const saved = safeGetStorage('ccab_pphone');
   if (!saved) return;
-  const snap = await get(ref(db, 'passengers/' + saved));
-  if (snap.exists()) {
-    document.getElementById('pphoneLogin').value = saved;
-    verifyPassengerActive(saved);
-  } else {
-    resetPassengerSession();
-  }
+  try {
+    const snap = await get(ref(db, 'passengers/' + saved));
+    if (snap.exists()) {
+      document.getElementById('pphoneLogin').value = saved;
+      verifyPassengerActive(saved);
+    } else {
+      resetPassengerSession();
+    }
+  } catch { /* ignore on offline init */ }
 }
 
 async function verifyPassengerActive(phone) {
-  const snap = await get(ref(db, 'passengers/' + phone));
-  if (!snap.exists()) return;
-  const d = snap.val();
-  document.getElementById('pname').value = d.name || '';
-  document.getElementById('pphone').value = d.phone || '';
-  document.getElementById('passengerRegBox').classList.add('hidden');
-  document.getElementById('passengerWelcomeBox').classList.remove('hidden');
-  document.getElementById('passengerWelcomeMsg').innerText = `👤 خوش آمدید مسافر: ${d.name} (${d.phone})`;
+  try {
+    const snap = await get(ref(db, 'passengers/' + phone));
+    if (!snap.exists()) return;
+    const d = snap.val();
+    document.getElementById('pname').value = d.name || '';
+    document.getElementById('pphone').value = d.phone || '';
+    document.getElementById('passengerRegBox').classList.add('hidden');
+    document.getElementById('passengerWelcomeBox').classList.remove('hidden');
+    document.getElementById('passengerWelcomeMsg').textContent = `👤 خوش آمدید مسافر: ${d.name} (${d.phone})`;
 
-  if (d.online) {
-    document.getElementById('passengerMainContent').classList.remove('hidden');
-    document.getElementById('btnPassengerOnline').classList.add('hidden');
-    document.getElementById('btnPassengerOffline').classList.remove('hidden');
-  } else {
-    document.getElementById('passengerMainContent').classList.add('hidden');
-    document.getElementById('btnPassengerOnline').classList.remove('hidden');
-    document.getElementById('btnPassengerOffline').classList.add('hidden');
+    if (d.online) {
+      document.getElementById('passengerMainContent').classList.remove('hidden');
+      document.getElementById('btnPassengerOnline').classList.add('hidden');
+      document.getElementById('btnPassengerOffline').classList.remove('hidden');
+      if (map) setTimeout(() => map.invalidateSize(), 220);
+    } else {
+      document.getElementById('passengerMainContent').classList.add('hidden');
+      document.getElementById('btnPassengerOnline').classList.remove('hidden');
+      document.getElementById('btnPassengerOffline').classList.add('hidden');
+    }
+  } catch {
+    showToast('❌ پروفائل لوڈ کرنے میں خرابی آئی۔', 'error');
   }
 }
 
 window.resetPassengerSession = function() {
   pGeneratedOtp = "";
   pOtpVerified = false;
-  localStorage.removeItem('ccab_pphone');
+  safeRemoveStorage('ccab_pphone');
   document.getElementById('passengerRegBox').classList.remove('hidden');
   document.getElementById('passengerWelcomeBox').classList.add('hidden');
   document.getElementById('passengerMainContent').classList.add('hidden');
@@ -921,92 +1222,105 @@ window.resetPassengerSession = function() {
   document.getElementById('pphoneLogin').value = '';
   document.getElementById('pregOtpInput').value = '';
   document.getElementById('pOtpDisplay').style.display = 'none';
-  document.getElementById('pOtpStatus').innerText = '';
+  document.getElementById('pOtpStatus').textContent = '';
+  document.getElementById('pstatusLogin').textContent = '';
 };
 
 document.getElementById('btnRegisterPassengerDirect')?.addEventListener('click', async () => {
   const name = document.getElementById('pregName').value.trim();
-  const phone = document.getElementById('pregPhone').value.trim();
+  const phone = normalizePhone(document.getElementById('pregPhone').value);
   const city = document.getElementById('pregCity').value.trim();
-  if (!name || !phone) { alert('نام اور موبائل نمبر لازمی ہے!'); return; }
-  if (!pOtpVerified) { alert('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!'); return; }
-  if (isBlocked(phone)) { alert('🚫 یہ نمبر بلاک ہے۔'); return; }
+  if (!name || !isValidPkPhone(phone)) { showToast('نام اور درست موبائل نمبر (03XXXXXXXXX) لازمی ہے!', 'error'); return; }
+  if (!pOtpVerified) { showToast('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!', 'error'); return; }
+  if (isBlocked(phone)) { showToast('🚫 یہ نمبر بلاک ہے۔', 'error'); return; }
 
-  const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
-  if (pSnap.exists() || dSnap.exists()) {
-    alert('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔');
-    return;
+  try {
+    const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
+    if (pSnap.exists() || dSnap.exists()) {
+      showToast('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔ نیچے لاگ ان کریں!', 'error');
+      return;
+    }
+    await set(ref(db, 'passengers/' + phone), { name, phone, city: city || 'بصیرپور', verified: true, online: false, registeredAt: Date.now() });
+    safeSetStorage('ccab_pphone', phone);
+    document.getElementById('pphoneLogin').value = phone;
+    verifyPassengerActive(phone);
+    showToast('✅ پسنجر رجسٹریشن مکمل! اب "آن لائن ہوں" دبائیں۔', 'success');
+  } catch {
+    showToast('❌ سرور سے رابطہ نہیں ہو سکا۔', 'error');
   }
-  const existingLocal = localStorage.getItem('ccab_pphone');
-  if (existingLocal && existingLocal !== phone) {
-    alert('❌ اس براؤزر میں پہلے ہی ایک نمبر رجسٹرڈ ہے۔');
-    return;
-  }
-
-  await set(ref(db, 'passengers/' + phone), { name, phone, city: city || 'بصیرپور', verified: true, online: false, registeredAt: Date.now() });
-  localStorage.setItem('ccab_pphone', phone);
-  document.getElementById('pphoneLogin').value = phone;
-  verifyPassengerActive(phone);
-  alert('✅ پسنجر رجسٹریشن مکمل! اب "آن لائن ہوں" دبائیں۔');
 });
 
 document.getElementById('btnPassengerOnline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('pphoneLogin').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) { alert('❌ یہ نمبر اس ڈیوائس پر رجسٹرڈ نہیں ہے!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
-  const snap = await get(ref(db, 'passengers/' + phone));
-  if (!snap.exists()) { alert('⚠️ اکاؤنٹ نہیں ملا۔'); return; }
-
-  const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
-  await update(ref(db, 'passengers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
-  verifyPassengerActive(phone);
-  document.getElementById('pstatusLogin').innerText = `🟢 آپ آن لائن ہیں (${timeStr})`;
+  const phone = normalizePhone(document.getElementById('pphoneLogin').value);
+  if (!isValidPkPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
+  if (isBlocked(phone)) { showToast('🚫 آپ کا نمبر بلاک ہے۔', 'error'); return; }
+  try {
+    const snap = await get(ref(db, 'passengers/' + phone));
+    if (!snap.exists()) { showToast('⚠️ یہ نمبر رجسٹرڈ نہیں، پہلے اوپر رجسٹر کریں۔', 'error'); return; }
+    safeSetStorage('ccab_pphone', phone);
+    const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
+    await update(ref(db, 'passengers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
+    verifyPassengerActive(phone);
+    document.getElementById('pstatusLogin').textContent = `🟢 آپ آن لائن ہیں (${timeStr})`;
+    showToast('🟢 آپ آن لائن ہو گئے ہیں!', 'success');
+  } catch {
+    showToast('❌ آن لائن ہونے میں خرابی آئی۔', 'error');
+  }
 });
 
 document.getElementById('btnPassengerOffline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('pphoneLogin').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) return;
-  const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
-  await update(ref(db, 'passengers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
-  verifyPassengerActive(phone);
-  document.getElementById('pstatusLogin').innerText = `🔴 آپ آف لائن ہیں (${timeStr})`;
+  const phone = normalizePhone(document.getElementById('pphoneLogin').value);
+  if (!phone) return;
+  try {
+    const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
+    await update(ref(db, 'passengers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
+    verifyPassengerActive(phone);
+    document.getElementById('pstatusLogin').textContent = `🔴 آپ آف لائن ہیں (${timeStr})`;
+    showToast('🔴 آپ آف لائن ہو گئے ہیں۔', 'info');
+  } catch {
+    showToast('❌ آف لائن ہونے میں خرابی آئی۔', 'error');
+  }
 });
 
 // --- Driver Registration & Online Toggle ---
 async function checkDriverSession() {
-  const saved = localStorage.getItem('ccab_dphone');
+  const saved = safeGetStorage('ccab_dphone');
   if (!saved) return;
-  const snap = await get(ref(db, 'drivers/' + saved));
-  if (snap.exists()) {
-    document.getElementById('dphone').value = saved;
-    verifyDriverActive(saved);
-  } else {
-    resetDriverSession();
-  }
+  try {
+    const snap = await get(ref(db, 'drivers/' + saved));
+    if (snap.exists()) {
+      document.getElementById('dphone').value = saved;
+      verifyDriverActive(saved);
+    } else {
+      resetDriverSession();
+    }
+  } catch { /* ignore */ }
 }
 
 async function verifyDriverActive(phone) {
-  const snap = await get(ref(db, 'drivers/' + phone));
-  if (!snap.exists()) return;
-  const d = snap.val();
-  document.getElementById('driverRegBox').classList.add('hidden');
-  document.getElementById('driverWelcomeBox').classList.remove('hidden');
-  document.getElementById('driverWelcomeMsg').innerText = `🚗 خوش آمدید ڈرائیور: ${d.name} (${d.phone}) | CNIC: ${d.cnic || '-'}`;
-  const wPhoto = document.getElementById('driverWelcomePhoto');
-  if (wPhoto && d.photo) { wPhoto.src = d.photo; wPhoto.classList.remove('hidden'); }
-  const wVehPhoto = document.getElementById('driverWelcomeVehiclePhoto');
-  if (wVehPhoto && d.vehiclePhoto) { wVehPhoto.src = d.vehiclePhoto; wVehPhoto.classList.remove('hidden'); }
+  try {
+    const snap = await get(ref(db, 'drivers/' + phone));
+    if (!snap.exists()) return;
+    const d = snap.val();
+    document.getElementById('driverRegBox').classList.add('hidden');
+    document.getElementById('driverWelcomeBox').classList.remove('hidden');
+    document.getElementById('driverWelcomeMsg').textContent = `🚗 خوش آمدید ڈرائیور: ${d.name} (${d.phone}) | CNIC: ${d.cnic || '-'}`;
+    const wPhoto = document.getElementById('driverWelcomePhoto');
+    if (wPhoto && d.photo) { wPhoto.src = d.photo; wPhoto.classList.remove('hidden'); }
+    const wVehPhoto = document.getElementById('driverWelcomeVehiclePhoto');
+    if (wVehPhoto && d.vehiclePhoto) { wVehPhoto.src = d.vehiclePhoto; wVehPhoto.classList.remove('hidden'); }
 
-  if (d.online) {
-    document.getElementById('driverMainContent').classList.remove('hidden');
-    document.getElementById('btnDriverOnline').classList.add('hidden');
-    document.getElementById('btnDriverOffline').classList.remove('hidden');
-  } else {
-    document.getElementById('driverMainContent').classList.add('hidden');
-    document.getElementById('btnDriverOnline').classList.remove('hidden');
-    document.getElementById('btnDriverOffline').classList.add('hidden');
+    if (d.online) {
+      document.getElementById('driverMainContent').classList.remove('hidden');
+      document.getElementById('btnDriverOnline').classList.add('hidden');
+      document.getElementById('btnDriverOffline').classList.remove('hidden');
+    } else {
+      document.getElementById('driverMainContent').classList.add('hidden');
+      document.getElementById('btnDriverOnline').classList.remove('hidden');
+      document.getElementById('btnDriverOffline').classList.add('hidden');
+    }
+  } catch {
+    showToast('❌ ڈرائیور پروفائل لوڈ کرنے میں خرابی آئی۔', 'error');
   }
 }
 
@@ -1016,7 +1330,7 @@ window.resetDriverSession = function() {
   capturedVehiclePhotoBase64 = "";
   dGeneratedOtp = "";
   dOtpVerified = false;
-  localStorage.removeItem('ccab_dphone');
+  safeRemoveStorage('ccab_dphone');
   document.getElementById('driverRegBox').classList.remove('hidden');
   document.getElementById('driverWelcomeBox').classList.add('hidden');
   document.getElementById('driverMainContent').classList.add('hidden');
@@ -1025,7 +1339,8 @@ window.resetDriverSession = function() {
   document.getElementById('dphone').value = '';
   document.getElementById('dregOtpInput').value = '';
   document.getElementById('dOtpDisplay').style.display = 'none';
-  document.getElementById('dOtpStatus').innerText = '';
+  document.getElementById('dOtpStatus').textContent = '';
+  document.getElementById('dstatus').textContent = '';
   if (dvehiclePhotoInput) dvehiclePhotoInput.value = '';
   driverVideo.classList.add('hidden');
   driverPhotoPreview.classList.add('hidden');
@@ -1033,72 +1348,84 @@ window.resetDriverSession = function() {
   btnStartCamera.classList.remove('hidden');
   btnCapturePhoto.classList.add('hidden');
   btnRetakePhoto.classList.add('hidden');
-  cameraStatus.innerText = "";
-  vehiclePhotoStatus.innerText = "";
+  cameraStatus.textContent = "";
+  vehiclePhotoStatus.textContent = "";
 };
 
 document.getElementById('btnRegisterDriverDirect')?.addEventListener('click', async () => {
   const name = document.getElementById('dname').value.trim();
-  const phone = document.getElementById('dphoneReg').value.trim();
+  const phone = normalizePhone(document.getElementById('dphoneReg').value);
   const cnic = document.getElementById('dcnic').value.trim();
   const lic = document.getElementById('dlicense').value.trim();
   const veh = document.getElementById('dvehicle').value.trim();
   const car = document.getElementById('dcar').value;
 
-  if (!name || !phone || !cnic || !lic || !veh) { alert('نام، فون، شناختی کارڈ نمبر، لائسنس اور گاڑی نمبر لازمی ہیں!'); return; }
-  if (!dOtpVerified) { alert('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!'); return; }
-  if (!capturedDriverPhotoBase64) { alert('📸 براہ کرم کیمرے سے اپنی لائیو تصویر کھینچیں!'); return; }
-  if (!capturedVehiclePhotoBase64) { alert('🚗 براہ کرم اپنی گاڑی کی تصویر منتخب کریں!'); return; }
-  if (isBlocked(phone)) { alert('🚫 یہ نمبر بلاک ہے۔'); return; }
+  if (!name || !isValidPkPhone(phone) || !cnic || !lic || !veh) {
+    showToast('نام، درست موبائل نمبر، شناختی کارڈ، لائسنس اور گاڑی نمبر لازمی ہیں!', 'error');
+    return;
+  }
+  if (!dOtpVerified) { showToast('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!', 'error'); return; }
+  if (!capturedDriverPhotoBase64) { showToast('📸 براہ کرم کیمرے سے اپنی لائیو تصویر کھینچیں!', 'error'); return; }
+  if (!capturedVehiclePhotoBase64) { showToast('🚗 براہ کرم اپنی گاڑی کی تصویر منتخب کریں!', 'error'); return; }
+  if (isBlocked(phone)) { showToast('🚫 یہ نمبر بلاک ہے۔', 'error'); return; }
 
-  const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
-  if (pSnap.exists() || dSnap.exists()) { alert('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔'); return; }
+  try {
+    const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
+    if (pSnap.exists() || dSnap.exists()) { showToast('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔ نیچے لاگ ان کریں!', 'error'); return; }
 
-  const existingLocal = localStorage.getItem('ccab_dphone');
-  if (existingLocal && existingLocal !== phone) { alert('❌ اس براؤزر میں پہلے ہی ایک ڈرائیور نمبر رجسٹرڈ ہے۔'); return; }
-
-  stopCameraStream();
-  await set(ref(db, 'drivers/' + phone), {
-    name, phone, cnic, lic, veh, car,
-    photo: capturedDriverPhotoBase64,
-    vehiclePhoto: capturedVehiclePhotoBase64,
-    verified: true, online: false, time: Date.now()
-  });
-  localStorage.setItem('ccab_dphone', phone);
-  document.getElementById('dphone').value = phone;
-  verifyDriverActive(phone);
-  alert('✅ ڈرائیور رجسٹریشن مکمل! اب "آن لائن ہوں" دبائیں۔');
+    stopCameraStream();
+    await set(ref(db, 'drivers/' + phone), {
+      name, phone, cnic, lic, veh, car,
+      photo: capturedDriverPhotoBase64,
+      vehiclePhoto: capturedVehiclePhotoBase64,
+      verified: true, online: false, time: Date.now()
+    });
+    safeSetStorage('ccab_dphone', phone);
+    document.getElementById('dphone').value = phone;
+    verifyDriverActive(phone);
+    showToast('✅ ڈرائیور رجسٹریشن مکمل! اب "آن لائن ہوں" دبائیں۔', 'success');
+  } catch {
+    showToast('❌ سرور سے رابطہ نہیں ہو سکا۔', 'error');
+  }
 });
 
 document.getElementById('btnDriverOnline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!phone || regPhone !== phone) { alert('❌ یہ نمبر اس ڈیوائس پر رجسٹرڈ نہیں ہے!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
-  const snap = await get(ref(db, 'drivers/' + phone));
-  if (!snap.exists()) { alert('⚠️ ڈرائیور اکاؤنٹ نہیں ملا۔'); return; }
-
-  const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
-  await update(ref(db, 'drivers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
-  verifyDriverActive(phone);
-  document.getElementById('dstatus').innerText = `🟢 آپ آن لائن ہیں (${timeStr})`;
+  const phone = normalizePhone(document.getElementById('dphone').value);
+  if (!isValidPkPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
+  if (isBlocked(phone)) { showToast('🚫 آپ کا نمبر بلاک ہے۔', 'error'); return; }
+  try {
+    const snap = await get(ref(db, 'drivers/' + phone));
+    if (!snap.exists()) { showToast('⚠️ ڈرائیور اکاؤنٹ نہیں ملا، پہلے اوپر رجسٹر کریں۔', 'error'); return; }
+    safeSetStorage('ccab_dphone', phone);
+    const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
+    await update(ref(db, 'drivers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
+    verifyDriverActive(phone);
+    document.getElementById('dstatus').textContent = `🟢 آپ آن لائن ہیں (${timeStr})`;
+    showToast('🟢 آپ آن لائن ہو گئے ہیں!', 'success');
+  } catch {
+    showToast('❌ آن لائن ہونے میں خرابی آئی۔', 'error');
+  }
 });
 
 document.getElementById('btnDriverOffline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!phone || regPhone !== phone) return;
-  const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
-  await update(ref(db, 'drivers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
-  verifyDriverActive(phone);
-  document.getElementById('dstatus').innerText = `🔴 آپ آف لائن ہیں (${timeStr})`;
+  const phone = normalizePhone(document.getElementById('dphone').value);
+  if (!phone) return;
+  try {
+    const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
+    await update(ref(db, 'drivers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
+    verifyDriverActive(phone);
+    document.getElementById('dstatus').textContent = `🔴 آپ آف لائن ہیں (${timeStr})`;
+    showToast('🔴 آپ آف لائن ہو گئے ہیں۔', 'info');
+  } catch {
+    showToast('❌ آف لائن ہونے میں خرابی آئی۔', 'error');
+  }
 });
 
 // --- Location, Ride Post & Schedule ---
 document.getElementById('btnGetLoc')?.addEventListener('click', () => {
   const status = document.getElementById('pstatus');
-  if (!navigator.geolocation) { status.innerText = "❌ GPS دستیاب نہیں۔"; return; }
-  status.innerText = "📡 لوکیشن حاصل کی جا رہی ہے...";
+  if (!navigator.geolocation) { status.textContent = "❌ GPS دستیاب نہیں۔"; return; }
+  status.textContent = "📡 لوکیشن حاصل کی جا رہی ہے...";
   navigator.geolocation.getCurrentPosition(p => {
     userLat = p.coords.latitude; userLng = p.coords.longitude;
     if (map) {
@@ -1106,53 +1433,63 @@ document.getElementById('btnGetLoc')?.addEventListener('click', () => {
       if (marker) map.removeLayer(marker);
       marker = L.marker([userLat, userLng]).addTo(map).bindPopup("آپ کی لائیو لوکیشن").openPopup();
     }
-    status.innerText = "✅ لوکیشن سیٹ ہو گئی۔";
-  }, () => { status.innerText = "❌ لوکیشن نہیں مل سکی، GPS آن کریں۔"; });
+    status.textContent = `✅ لوکیشن سیٹ ہو گئی (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+  }, () => { status.textContent = "❌ لوکیشن نہیں مل سکی، براؤزر میں GPS اجازت آن کریں۔"; });
 });
 
 document.getElementById('btnBook')?.addEventListener('click', async () => {
-  const phone = document.getElementById('pphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) { alert('❌ سیکیورٹی ایرر!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  const phone = normalizePhone(document.getElementById('pphone').value);
+  const regPhone = safeGetStorage('ccab_pphone');
+  if (!phone || regPhone !== phone) { showToast('❌ پہلے لاگ ان / آن لائن ہوں!', 'error'); return; }
+  if (isBlocked(phone)) { showToast('🚫 آپ بلاک ہیں۔', 'error'); return; }
 
   const name = document.getElementById('pname').value.trim() || 'مسافر';
   const vType = document.getElementById('pVehicleType').value;
   const from = document.getElementById('pfrom').value.trim();
   const to = document.getElementById('pto').value.trim();
-  if (!from || !to) { alert('پک اپ اور ڈراپ آف مقام لکھیں!'); return; }
+  if (!from || !to) { showToast('پک اپ اور ڈراپ آف مقام لکھیں!', 'error'); return; }
 
   const locLink = userLat ? `https://maps.google.com/?q=${userLat},${userLng}` : 'موجود نہیں';
   const timeStr = new Date().toLocaleDateString('ur-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const r = push(ref(db, 'bookings'));
-  await set(r, { id: r.key, name, phone, vehicleType: vType, from, to, fare, locLink, timeStr, status: 'Open Offer', time: Date.now() });
+  try {
+    const r = push(ref(db, 'bookings'));
+    await set(r, { id: r.key, name, phone, vehicleType: vType, from, to, fare, locLink, timeStr, status: 'Open Offer', time: Date.now() });
+    showToast('🚀 رائیڈ آفر پوسٹ ہو گئی!', 'success');
 
-  const waMsg = `CCab رائیڈ آفر:\nمسافر: ${name} (${phone})\nگاڑی: ${vType}\nروٹ: ${from} ➔ ${to}\nکرایہ: Rs ${fare}\nلوکیشن: ${locLink}`;
-  openBroadcastModal('✅ رائیڈ پوسٹ ہو گئی!', 'آن لائن ڈرائیورز کو واٹس ایپ میسج بھیجیں:', allOnlineDriversList.map(d => ({ name: d.name, phone: d.phone, info: d.car })), waMsg);
+    const waMsg = `CCab رائیڈ آفر:\nمسافر: ${name} (${phone})\nگاڑی: ${vType}\nروٹ: ${from} ➔ ${to}\nکرایہ: Rs ${fare}\nلوکیشن: ${locLink}`;
+    openBroadcastModal('✅ رائیڈ پوسٹ ہو گئی!', 'آن لائن ڈرائیورز کو واٹس ایپ میسج بھیجیں:', allOnlineDriversList.map(d => ({ name: d.name, phone: d.phone, info: d.car })), waMsg);
+  } catch {
+    showToast('❌ رائیڈ پوسٹ کرنے میں خرابی آئی۔', 'error');
+  }
 });
 
 document.getElementById('btnPostSchedule')?.addEventListener('click', async () => {
-  const dPhone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!dPhone || regPhone !== dPhone) { alert('❌ تصدیق ناکام!'); return; }
-  if (isBlocked(dPhone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  const dPhone = normalizePhone(document.getElementById('dphone').value);
+  const regPhone = safeGetStorage('ccab_dphone');
+  if (!dPhone || regPhone !== dPhone) { showToast('❌ پہلے لاگ ان / آن لائن ہوں!', 'error'); return; }
+  if (isBlocked(dPhone)) { showToast('🚫 آپ بلاک ہیں۔', 'error'); return; }
 
   const from = document.getElementById('dsFrom').value.trim();
   const to = document.getElementById('dsTo').value.trim();
   const stops = document.getElementById('dsStops').value.trim();
   const dateTime = document.getElementById('dsTime').value;
   const fareVal = document.getElementById('dsFare').value;
-  if (!from || !to || !dateTime) { alert('روٹ اور وقت لازمی درج کریں!'); return; }
+  if (!from || !to || !dateTime) { showToast('روٹ اور وقت لازمی درج کریں!', 'error'); return; }
 
-  const snap = await get(ref(db, 'drivers/' + dPhone));
-  const dName = snap.exists() ? snap.val().name : 'ڈرائیور';
-  const dCar = snap.exists() ? snap.val().car : '';
+  try {
+    const snap = await get(ref(db, 'drivers/' + dPhone));
+    const dName = snap.exists() ? snap.val().name : 'ڈرائیور';
+    const dCar = snap.exists() ? snap.val().car : '';
 
-  const r = push(ref(db, 'schedules'));
-  await set(r, { id: r.key, driverName: dName, driverPhone: dPhone, driverCar: dCar, from, to, stops: stops || 'ڈائریکٹ', dateTime, fare: fareVal || 'حسبِ منشا', timePosted: Date.now() });
+    const r = push(ref(db, 'schedules'));
+    await set(r, { id: r.key, driverName: dName, driverPhone: dPhone, driverCar: dCar, from, to, stops: stops || 'ڈائریکٹ', dateTime, fare: fareVal || 'حسبِ منشا', timePosted: Date.now() });
+    showToast('📌 روٹ آفر پوسٹ ہو گئی!', 'success');
 
-  const waMsg = `CCab روٹ آفر:\nڈرائیور: ${dName} (${dPhone})\nگاڑی: ${dCar}\nروٹ: ${from} ➔ ${to}\nوقت: ${dateTime.replace('T', ' ')}\nکرایہ: Rs ${fareVal || 'حسبِ منشا'}`;
-  openBroadcastModal('✅ روٹ پوسٹ ہو گیا!', 'آن لائن مسافروں کو واٹس ایپ میسج بھیجیں:', allOnlinePassengersList.map(p => ({ name: p.name, phone: p.phone, info: p.city || '' })), waMsg);
+    const waMsg = `CCab روٹ آفر:\nڈرائیور: ${dName} (${dPhone})\nگاڑی: ${dCar}\nروٹ: ${from} ➔ ${to}\nوقت: ${dateTime.replace('T', ' ')}\nکرایہ: Rs ${fareVal || 'حسبِ منشا'}`;
+    openBroadcastModal('✅ روٹ پوسٹ ہو گیا!', 'آن لائن مسافروں کو واٹس ایپ میسج بھیجیں:', allOnlinePassengersList.map(p => ({ name: p.name, phone: p.phone, info: p.city || '' })), waMsg);
+  } catch {
+    showToast('❌ روٹ پوسٹ کرنے میں خرابی آئی۔', 'error');
+  }
 });
 
 // --- Realtime Listeners ---
@@ -1181,17 +1518,23 @@ function renderFilteredDrivers() {
   container.innerHTML = list.length ? list.map(d => `
     <div class="card" style="border-right:4px solid #16a34a; background:#f0fdf4;">
       <div class="driver-card-flex">
-        <img src="${d.photo || DEFAULT_AVATAR}" class="driver-avatar" alt="${d.name}">
-        <img src="${d.vehiclePhoto || DEFAULT_VEHICLE}" class="vehicle-thumb" alt="${d.car}">
+        <img src="${d.photo || DEFAULT_AVATAR}" class="driver-avatar" alt="${escapeHtml(d.name)}">
+        <img src="${d.vehiclePhoto || DEFAULT_VEHICLE}" class="vehicle-thumb" alt="${escapeHtml(d.car)}">
         <div>
-          <b>🟢 ${d.name}</b> <span class="badge" style="background:#0284c7;">${d.car}</span><br>
-          گاڑی: ${d.veh || '-'} | 📞 ${d.phone}<br>
-          <span class="time-text">🕒 آن لائن: ${d.onlineTime || 'حالیہ'}</span>
+          <b>🟢 ${escapeHtml(d.name)}</b> <span class="badge" style="background:#0284c7;">${escapeHtml(d.car)}</span><br>
+          گاڑی: ${escapeHtml(d.veh || '-')} | 📞 ${escapeHtml(d.phone)}<br>
+          <span class="time-text">🕒 آن لائن: ${escapeHtml(d.onlineTime || 'حالیہ')}</span>
         </div>
       </div>
-      <button onclick="openWhatsApp('${d.phone}', 'سلام ${d.name}! میں CCab مسافر (${pName}) ہوں، مجھے ${d.car} درکار ہے۔')" class="btn btn-whatsapp" style="padding:7px; font-size:12px;">💬 واٹس ایپ رابطہ</button>
+      <button type="button" class="btn btn-whatsapp contact-driver-wa" data-phone="${escapeHtml(d.phone)}" data-name="${escapeHtml(d.name)}" data-car="${escapeHtml(d.car)}" style="padding:7px; font-size:12px;">💬 واٹس ایپ رابطہ</button>
     </div>
-  `).join('') : '<p style="font-size:12px; color:#888; text-align:center;">اس کیٹیگری میں کوئی آن لائن ڈرائیور نہیں۔</p>';
+  `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">اس کیٹیگری میں کوئی آن لائن ڈرائیور نہیں۔</p>';
+
+  container.querySelectorAll('.contact-driver-wa').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openWhatsApp(btn.dataset.phone, `سلام ${btn.dataset.name}! میں CCab مسافر (${pName}) ہوں، مجھے ${btn.dataset.car} درکار ہے۔`);
+    });
+  });
 }
 
 window.filterAdminDrivers = function(cat, btnEl) {
@@ -1210,24 +1553,53 @@ function renderAdminDrivers() {
     return `
       <div class="card">
         <div class="driver-card-flex">
-          <img src="${d.photo || DEFAULT_AVATAR}" class="driver-avatar" alt="${d.name}">
-          <img src="${d.vehiclePhoto || DEFAULT_VEHICLE}" class="vehicle-thumb" alt="${d.car}">
+          <img src="${d.photo || DEFAULT_AVATAR}" class="driver-avatar" alt="${escapeHtml(d.name)}">
+          <img src="${d.vehiclePhoto || DEFAULT_VEHICLE}" class="vehicle-thumb" alt="${escapeHtml(d.car)}">
           <div>
-            <b>${d.name}</b> (${d.phone}) - ${d.online ? '🟢 آن لائن' : '🔴 آف لائن'} <span class="badge" style="background:#0284c7;">${d.car}</span><br>
-            <span style="font-size:11px; color:#555;">CNIC: ${d.cnic || '-'} | گاڑی: ${d.veh || '-'} | لائسنس: ${d.lic || '-'}</span>
+            <b>${escapeHtml(d.name)}</b> (${escapeHtml(d.phone)}) - ${d.online ? '🟢 آن لائن' : '🔴 آف لائن'} <span class="badge" style="background:#0284c7;">${escapeHtml(d.car)}</span><br>
+            <span style="font-size:11.5px; color:#475569;">CNIC: ${escapeHtml(d.cnic || '-')} | گاڑی: ${escapeHtml(d.veh || '-')} | لائسنس: ${escapeHtml(d.lic || '-')}</span>
           </div>
         </div>
-        <div style="display:flex; gap:5px; margin-top:8px;">
-          <button onclick="openWhatsApp('${d.phone}', 'سلام ${d.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔')" class="btn btn-whatsapp" style="padding:4px 8px; font-size:12px; margin-top:0;">💬 میسج</button>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-whatsapp btn-sm admin-wa-btn" data-phone="${escapeHtml(d.phone)}" data-name="${escapeHtml(d.name)}">💬 میسج</button>
           ${blocked
-            ? `<button onclick="unblockUser('${d.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک</button>`
-            : `<button onclick="blockUser('${d.phone}','driver')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">بلاک</button>
-               <button onclick="deleteDriver('${d.phone}')" class="btn btn-dark" style="padding:4px 8px; font-size:12px; margin-top:0;">ریموو</button>`
+            ? `<button onclick="unblockUser('${escapeHtml(d.phone)}')" class="btn btn-green btn-sm">ان بلاک</button>`
+            : `<button onclick="blockUser('${escapeHtml(d.phone)}','driver')" class="btn btn-red btn-sm">بلاک</button>
+               <button onclick="deleteDriver('${escapeHtml(d.phone)}')" class="btn btn-dark btn-sm">ریموو</button>`
           }
         </div>
       </div>
     `;
-  }).join('') : '<p style="font-size:12px; color:#666; text-align:center;">کوئی ڈرائیور نہیں۔</p>';
+  }).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی ڈرائیور نہیں۔</p>';
+
+  el.querySelectorAll('.admin-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => openWhatsApp(btn.dataset.phone, `سلام ${btn.dataset.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔`));
+  });
+}
+
+function renderAdminPassengers() {
+  const adminP = document.getElementById('adminPassengers');
+  if (!adminP) return;
+  adminP.innerHTML = allRegisteredPassengersList.length ? allRegisteredPassengersList.map(p => {
+    const blocked = isBlocked(p.phone);
+    return `
+      <div class="card">
+        <b>👤 ${escapeHtml(p.name)}</b> (${escapeHtml(p.phone)}) - ${escapeHtml(p.city || '')} - ${p.online ? '🟢 آن لائن' : '🔴 آف لائن'}
+        <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-whatsapp btn-sm admin-p-wa-btn" data-phone="${escapeHtml(p.phone)}" data-name="${escapeHtml(p.name)}">💬 میسج</button>
+          ${blocked
+            ? `<button onclick="unblockUser('${escapeHtml(p.phone)}')" class="btn btn-green btn-sm">ان بلاک</button>`
+            : `<button onclick="blockUser('${escapeHtml(p.phone)}','passenger')" class="btn btn-red btn-sm">بلاک</button>
+               <button onclick="deletePassenger('${escapeHtml(p.phone)}')" class="btn btn-dark btn-sm">ریموو</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی مسافر نہیں۔</p>';
+
+  adminP.querySelectorAll('.admin-p-wa-btn').forEach(btn => {
+    btn.addEventListener('click', () => openWhatsApp(btn.dataset.phone, `سلام ${btn.dataset.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔`));
+  });
 }
 
 onValue(ref(db, 'drivers'), snap => {
@@ -1236,31 +1608,15 @@ onValue(ref(db, 'drivers'), snap => {
   allOnlineDriversList = allRegisteredDriversList.filter(d => d.online && !isBlocked(d.phone));
   renderFilteredDrivers();
   renderAdminDrivers();
+  updateAdminStats();
 });
 
 onValue(ref(db, 'passengers'), snap => {
   const data = snap.val();
-  const passengers = data ? Object.values(data) : [];
-  allOnlinePassengersList = passengers.filter(p => p.online && !isBlocked(p.phone));
-  const adminP = document.getElementById('adminPassengers');
-  if (adminP) {
-    adminP.innerHTML = passengers.length ? passengers.map(p => {
-      const blocked = isBlocked(p.phone);
-      return `
-        <div class="card">
-          <b>👤 ${p.name}</b> (${p.phone}) - ${p.city || ''} - ${p.online ? '🟢 آن لائن' : '🔴 آف لائن'}
-          <div style="display:flex; gap:5px; margin-top:6px;">
-            <button onclick="openWhatsApp('${p.phone}', 'سلام ${p.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔')" class="btn btn-whatsapp" style="padding:4px 8px; font-size:12px; margin-top:0;">💬 میسج</button>
-            ${blocked
-              ? `<button onclick="unblockUser('${p.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک</button>`
-              : `<button onclick="blockUser('${p.phone}','passenger')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">بلاک</button>
-                 <button onclick="deletePassenger('${p.phone}')" class="btn btn-dark" style="padding:4px 8px; font-size:12px; margin-top:0;">ریموو</button>`
-            }
-          </div>
-        </div>
-      `;
-    }).join('') : '<p style="font-size:12px; color:#666;">کوئی مسافر نہیں۔</p>';
-  }
+  allRegisteredPassengersList = data ? Object.values(data) : [];
+  allOnlinePassengersList = allRegisteredPassengersList.filter(p => p.online && !isBlocked(p.phone));
+  renderAdminPassengers();
+  updateAdminStats();
 });
 
 let notifiedBookingIds = new Set();
@@ -1269,8 +1625,8 @@ let notifiedScheduleIds = new Set();
 onValue(ref(db, 'schedules'), snap => {
   const data = snap.val();
   const list = data ? Object.values(data).reverse() : [];
-  const dPhone = localStorage.getItem('ccab_dphone') || '';
-  const pPhone = localStorage.getItem('ccab_pphone') || '';
+  const dPhone = safeGetStorage('ccab_dphone') || '';
+  const pPhone = safeGetStorage('ccab_pphone') || '';
 
   if (list.length && pPhone) {
     const latest = list[0];
@@ -1280,35 +1636,55 @@ onValue(ref(db, 'schedules'), snap => {
     }
   }
 
-  const html = list.length ? list.map(s => `
-    <div class="card" style="border-right:4px solid #0284c7; background:#f0f9ff;">
-      <span class="badge" style="background:#0284c7;">روٹ آفر</span> ${s.driverCar ? `<span class="badge">${s.driverCar}</span>` : ''}<br>
-      <b>🚗 ${s.driverName}</b> (${s.driverPhone})<br>
-      روٹ: <b>${s.from} ➔ ${s.to}</b> | اسٹاپس: ${s.stops}<br>
-      وقت: ${s.dateTime ? s.dateTime.replace('T', ' ') : '-'} | کرایہ: <b>Rs ${s.fare}</b><br>
-      <button onclick="openWhatsApp('${s.driverPhone}', 'سلام! میں آپ کے روٹ (${s.from} تا ${s.to}) پر سیٹ بک کرنا چاہتا ہوں۔')" class="btn btn-whatsapp" style="padding:6px; font-size:12px;">💬 ڈرائیور سے رابطہ</button>
-      ${s.driverPhone === dPhone ? `<button onclick="deleteSchedule('${s.id}')" class="btn btn-red" style="padding:6px; font-size:12px;">🗑️ روٹ ہٹائیں</button>` : ''}
-    </div>
-  `).join('') : '<p style="font-size:12px; color:#666;">کوئی روٹ آفر موجود نہیں۔</p>';
-
   const pSched = document.getElementById('passengerScheduledRides');
-  if (pSched) pSched.innerHTML = html;
+  if (pSched) {
+    pSched.innerHTML = list.length ? list.map(s => `
+      <div class="card" style="border-right:4px solid #0284c7; background:#f0f9ff;">
+        <span class="badge" style="background:#0284c7;">روٹ آفر</span> ${s.driverCar ? `<span class="badge">${escapeHtml(s.driverCar)}</span>` : ''}<br>
+        <b>🚗 ${escapeHtml(s.driverName)}</b> (${escapeHtml(s.driverPhone)})<br>
+        روٹ: <b>${escapeHtml(s.from)} ➔ ${escapeHtml(s.to)}</b> | اسٹاپس: ${escapeHtml(s.stops)}<br>
+        وقت: ${escapeHtml(s.dateTime ? s.dateTime.replace('T', ' ') : '-')} | کرایہ: <b>Rs ${escapeHtml(s.fare)}</b><br>
+        <button type="button" class="btn btn-whatsapp sched-wa-btn" data-phone="${escapeHtml(s.driverPhone)}" data-from="${escapeHtml(s.from)}" data-to="${escapeHtml(s.to)}" style="padding:7px; font-size:12px;">💬 ڈرائیور سے رابطہ</button>
+      </div>
+    `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی روٹ آفر موجود نہیں۔</p>';
+
+    pSched.querySelectorAll('.sched-wa-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openWhatsApp(btn.dataset.phone, `سلام! میں آپ کے روٹ (${btn.dataset.from} تا ${btn.dataset.to}) پر سیٹ بک کرنا چاہتا ہوں۔`);
+      });
+    });
+  }
+
+  const mySchedEl = document.getElementById('myDriverSchedules');
+  if (mySchedEl) {
+    const mine = list.filter(s => s.driverPhone === dPhone);
+    mySchedEl.innerHTML = mine.length ? mine.map(s => `
+      <div class="card" style="border-right:4px solid #0284c7; background:#f0f9ff;">
+        <b>${escapeHtml(s.from)} ➔ ${escapeHtml(s.to)}</b> | کرایہ: <b>Rs ${escapeHtml(s.fare)}</b><br>
+        <span class="time-text">🕒 ${escapeHtml(s.dateTime ? s.dateTime.replace('T', ' ') : '-')}</span>
+        <button onclick="deleteSchedule('${escapeHtml(s.id)}')" class="btn btn-red" style="padding:6px; font-size:12px;">🗑️ روٹ ہٹائیں</button>
+      </div>
+    `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">آپ نے ابھی کوئی روٹ پوسٹ نہیں کیا۔</p>';
+  }
 
   const aSched = document.getElementById('adminDriverSchedulesView');
   if (aSched) {
     aSched.innerHTML = list.length ? list.map(s => `
-      <div class="card"><b>${s.driverName}</b> (${s.driverPhone}) - ${s.from} ➔ ${s.to} (Rs ${s.fare})
-      <button onclick="deleteSchedule('${s.id}')" class="btn btn-red" style="padding:4px 8px; font-size:11px;">🗑️ حذف</button></div>
-    `).join('') : '<p style="font-size:12px; color:#666;">کوئی روٹ نہیں۔</p>';
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span><b>${escapeHtml(s.driverName)}</b> (${escapeHtml(s.driverPhone)}) - ${escapeHtml(s.from)} ➔ ${escapeHtml(s.to)} (Rs ${escapeHtml(s.fare)})</span>
+        <button onclick="deleteSchedule('${escapeHtml(s.id)}')" class="btn btn-red btn-sm">🗑️ حذف</button>
+      </div>
+    `).join('') : '<p style="font-size:12.5px; color:#64748b;">کوئی روٹ نہیں۔</p>';
   }
 });
 
 onValue(ref(db, 'bookings'), snap => {
   const data = snap.val();
-  const bookings = data ? Object.values(data).reverse() : [];
-  const open = bookings.filter(b => b.status === 'Open Offer' && !isBlocked(b.phone));
-  const pPhone = localStorage.getItem('ccab_pphone') || '';
-  const dPhone = localStorage.getItem('ccab_dphone') || '';
+  allBookingsList = data ? Object.values(data).reverse() : [];
+  const open = allBookingsList.filter(b => b.status === 'Open Offer' && !isBlocked(b.phone));
+  const pPhone = safeGetStorage('ccab_pphone') || '';
+  const dPhone = safeGetStorage('ccab_dphone') || '';
+  updateAdminStats();
 
   if (open.length && dPhone) {
     const latest = open[0];
@@ -1318,109 +1694,159 @@ onValue(ref(db, 'bookings'), snap => {
     }
   }
 
-  const myRides = bookings.filter(b => b.phone === pPhone && b.status === 'Open Offer');
+  const myRides = allBookingsList.filter(b => b.phone === pPhone && b.status === 'Open Offer');
   const myRidesEl = document.getElementById('myPassengerRides');
   if (myRidesEl) {
     myRidesEl.innerHTML = myRides.length ? myRides.map(b => `
       <div class="card" style="border-right:4px solid #f59e0b; background:#fffbeb;">
-        <b>${b.from} ➔ ${b.to}</b> (${b.vehicleType}) | کرایہ: <b>Rs ${b.fare}</b>
-        <span class="time-text">🕒 ${b.timeStr || ''}</span>
-        <button onclick="cancelMyRide('${b.id}')" class="btn btn-red" style="padding:6px; font-size:12px;">❌ منسوخ کریں</button>
+        <b>${escapeHtml(b.from)} ➔ ${escapeHtml(b.to)}</b> (${escapeHtml(b.vehicleType)}) | کرایہ: <b>Rs ${escapeHtml(b.fare)}</b>
+        <span class="time-text">🕒 ${escapeHtml(b.timeStr || '')}</span>
+        <button onclick="cancelMyRide('${escapeHtml(b.id)}')" class="btn btn-red" style="padding:6px; font-size:12px;">❌ منسوخ کریں</button>
       </div>
-    `).join('') : '<p style="font-size:12px; color:#666;">کوئی فعال رائیڈ نہیں۔</p>';
+    `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی فعال رائیڈ نہیں۔</p>';
   }
 
   const dRidesEl = document.getElementById('driverOpenRides');
   if (dRidesEl) {
     dRidesEl.innerHTML = open.length ? open.map(b => `
       <div class="card" style="background:#f0fdf4; border-right:4px solid #16a34a;">
-        <b>👤 ${b.name}</b> | 📞 ${b.phone} <span class="badge">${b.vehicleType}</span><br>
-        روٹ: <b>${b.from} ➔ ${b.to}</b> | پیشکش: <b>Rs ${b.fare}</b><br>
-        ${b.locLink && b.locLink !== 'موجود نہیں' ? `<a href="${b.locLink}" target="_blank" style="color:#0284c7; font-weight:bold; font-size:12px;">📍 لوکیشن دیکھیں</a><br>` : ''}
-        <input type="number" id="driverOffer_${b.id}" value="${b.fare}" placeholder="اپنی آفر / کرایہ لکھیں">
+        <b>👤 ${escapeHtml(b.name)}</b> | 📞 ${escapeHtml(b.phone)} <span class="badge">${escapeHtml(b.vehicleType)}</span><br>
+        روٹ: <b>${escapeHtml(b.from)} ➔ ${escapeHtml(b.to)}</b> | پیشکش: <b>Rs ${escapeHtml(b.fare)}</b><br>
+        ${b.locLink && b.locLink !== 'موجود نہیں' ? `<a href="${escapeHtml(b.locLink)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:bold; font-size:12px;">📍 لوکیشن دیکھیں</a><br>` : ''}
+        <input type="number" id="driverOffer_${escapeHtml(b.id)}" value="${escapeHtml(b.fare)}" min="100" placeholder="اپنی آفر / کرایہ لکھیں">
         <div style="display:flex; gap:6px; margin-top:6px;">
-          <button onclick="sendOffer('${b.id}','${b.phone}')" class="btn btn-blue" style="margin-top:0; padding:8px; font-size:12px;">💵 آفر بھیجیں</button>
-          <button onclick="openWhatsApp('${b.phone}', 'سلام ${b.name}! میں CCab ڈرائیور ہوں، آپ کی رائیڈ (${b.from} تا ${b.to}) کے لیے دستیاب ہوں۔')" class="btn btn-whatsapp" style="margin-top:0; padding:8px; font-size:12px;">💬 واٹس ایپ</button>
+          <button onclick="sendOffer('${escapeHtml(b.id)}','${escapeHtml(b.phone)}')" class="btn btn-blue" style="margin-top:0; padding:8px; font-size:12px;">💵 آفر بھیجیں</button>
+          <button type="button" class="btn btn-whatsapp ride-wa-btn" data-phone="${escapeHtml(b.phone)}" data-name="${escapeHtml(b.name)}" data-from="${escapeHtml(b.from)}" data-to="${escapeHtml(b.to)}" style="margin-top:0; padding:8px; font-size:12px;">💬 واٹس ایپ</button>
         </div>
       </div>
-    `).join('') : '<p style="font-size:12px; color:#666;">کوئی رائیڈ آفر دستیاب نہیں۔</p>';
+    `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی رائیڈ آفر دستیاب نہیں۔</p>';
+
+    dRidesEl.querySelectorAll('.ride-wa-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openWhatsApp(btn.dataset.phone, `سلام ${btn.dataset.name}! میں CCab ڈرائیور ہوں، آپ کی رائیڈ (${btn.dataset.from} تا ${btn.dataset.to}) کے لیے دستیاب ہوں۔`);
+      });
+    });
   }
 
   const aRidesEl = document.getElementById('adminPassengerRidesView');
   if (aRidesEl) {
-    aRidesEl.innerHTML = bookings.length ? bookings.map(b => `
-      <div class="card"><b>${b.name}</b> (${b.phone}) - ${b.from} ➔ ${b.to} (Rs ${b.fare})
-      <button onclick="deleteBooking('${b.id}')" class="btn btn-red" style="padding:4px 8px; font-size:11px;">🗑️ حذف</button></div>
-    `).join('') : '<p style="font-size:12px; color:#666;">کوئی رائیڈ نہیں۔</p>';
-  }
-
-  const blockedEl = document.getElementById('blockedList');
-  if (blockedEl) {
-    blockedEl.innerHTML = Object.keys(blockedPhones).length ? Object.values(blockedPhones).map(b => `
-      <div class="card" style="background:#fee2e2;">
-        <b>${b.phone}</b> (${b.type})
-        <button onclick="unblockUser('${b.phone}')" style="background:#16a34a; color:#fff; border:0; padding:4px 8px; border-radius:4px; cursor:pointer;">ان بلاک</button>
-        <button onclick="removeBlockedPermanently('${b.phone}')" style="background:#dc2626; color:#fff; border:0; padding:4px 8px; border-radius:4px; cursor:pointer; margin-right:5px;">🗑️ مکمل حذف</button>
+    aRidesEl.innerHTML = allBookingsList.length ? allBookingsList.map(b => `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span><b>${escapeHtml(b.name)}</b> (${escapeHtml(b.phone)}) - ${escapeHtml(b.from)} ➔ ${escapeHtml(b.to)} (Rs ${escapeHtml(b.fare)})</span>
+        <button onclick="deleteBooking('${escapeHtml(b.id)}')" class="btn btn-red btn-sm">🗑️ حذف</button>
       </div>
-    `).join('') : '<p style="font-size:12px; color:#666;">کوئی نمبر بلاک نہیں۔</p>';
+    `).join('') : '<p style="font-size:12.5px; color:#64748b;">کوئی رائیڈ نہیں۔</p>';
   }
 });
 
 // --- Actions ---
 window.sendOffer = async function(bookId, passengerPhone) {
   const val = document.getElementById('driverOffer_' + bookId)?.value;
-  const dPhone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!dPhone || regPhone !== dPhone) { alert('❌ تصدیق ناکام!'); return; }
-  if (isBlocked(dPhone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
-  const snap = await get(ref(db, 'drivers/' + dPhone));
-  const dName = snap.exists() ? snap.val().name : 'ڈرائیور';
-  const dCar = snap.exists() ? snap.val().car : '';
-  openWhatsApp(passengerPhone, `CCab ڈرائیور آفر:\nنام: ${dName} (${dCar})\nفون: ${dPhone}\nکرایہ آفر: Rs ${val}`);
+  const dPhone = normalizePhone(document.getElementById('dphone').value);
+  const regPhone = safeGetStorage('ccab_dphone');
+  if (!dPhone || regPhone !== dPhone) { showToast('❌ پہلے لاگ ان / آن لائن ہوں!', 'error'); return; }
+  if (isBlocked(dPhone)) { showToast('🚫 آپ بلاک ہیں۔', 'error'); return; }
+  try {
+    const snap = await get(ref(db, 'drivers/' + dPhone));
+    const dName = snap.exists() ? snap.val().name : 'ڈرائیور';
+    const dCar = snap.exists() ? snap.val().car : '';
+    openWhatsApp(passengerPhone, `CCab ڈرائیور آفر:\nنام: ${dName} (${dCar})\nفون: ${dPhone}\nکرایہ آفر: Rs ${val}`);
+  } catch {
+    showToast('❌ آفر بھیجنے میں خرابی آئی۔', 'error');
+  }
 };
 
-window.cancelMyRide = id => { if (confirm('رائیڈ منسوخ کریں؟')) remove(ref(db, 'bookings/' + id)); };
-window.deleteSchedule = id => { if (confirm('روٹ حذف کریں؟')) remove(ref(db, 'schedules/' + id)); };
-window.deleteBooking = id => { if (confirm('رائیڈ حذف کریں؟')) remove(ref(db, 'bookings/' + id)); };
-window.deletePassenger = phone => { if (confirm('مسافر ریموو کریں؟')) remove(ref(db, 'passengers/' + phone)); };
-window.deleteDriver = phone => { if (confirm('ڈرائیور ریموو کریں؟')) remove(ref(db, 'drivers/' + phone)); };
-window.unblockUser = phone => remove(ref(db, 'blocked/' + phone));
+window.cancelMyRide = id => {
+  showConfirmModal('رائیڈ منسوخ کریں', 'کیا آپ واقعی یہ رائیڈ آفر منسوخ کرنا چاہتے ہیں؟', async () => {
+    try { await remove(ref(db, 'bookings/' + id)); showToast('رائیڈ منسوخ کر دی گئی۔', 'info'); }
+    catch { showToast('❌ منسوخ کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، منسوخ کریں', 'btn-red');
+};
+
+window.deleteSchedule = id => {
+  showConfirmModal('روٹ حذف کریں', 'کیا آپ واقعی یہ روٹ آفر حذف کرنا چاہتے ہیں؟', async () => {
+    try { await remove(ref(db, 'schedules/' + id)); showToast('روٹ حذف کر دیا گیا۔', 'info'); }
+    catch { showToast('❌ حذف کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، حذف کریں', 'btn-red');
+};
+
+window.deleteBooking = id => {
+  showConfirmModal('رائیڈ حذف کریں', 'کیا آپ واقعی یہ رائیڈ ریکارڈ حذف کرنا چاہتے ہیں؟', async () => {
+    try { await remove(ref(db, 'bookings/' + id)); showToast('رائیڈ حذف کر دی گئی۔', 'info'); }
+    catch { showToast('❌ حذف کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، حذف کریں', 'btn-red');
+};
+
+window.deletePassenger = phone => {
+  showConfirmModal('مسافر ریموو کریں', `کیا آپ واقعی مسافر (${phone}) کو حذف کرنا چاہتے ہیں؟`, async () => {
+    try { await remove(ref(db, 'passengers/' + phone)); showToast('مسافر حذف کر دیا گیا۔', 'info'); }
+    catch { showToast('❌ حذف کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، ریموو کریں', 'btn-red');
+};
+
+window.deleteDriver = phone => {
+  showConfirmModal('ڈرائیور ریموو کریں', `کیا آپ واقعی ڈرائیور (${phone}) کو حذف کرنا چاہتے ہیں؟`, async () => {
+    try { await remove(ref(db, 'drivers/' + phone)); showToast('ڈرائیور حذف کر دیا گیا۔', 'info'); }
+    catch { showToast('❌ حذف کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، ریموو کریں', 'btn-red');
+};
+
+window.unblockUser = async phone => {
+  try { await remove(ref(db, 'blocked/' + phone)); showToast('نمبر ان بلاک ہو گیا۔', 'success'); }
+  catch { showToast('❌ ان بلاک کرنے میں خرابی آئی۔', 'error'); }
+};
+
 window.removeBlockedPermanently = phone => {
-  if (confirm('نمبر مکمل حذف کریں؟')) {
-    remove(ref(db, 'blocked/' + phone));
-    remove(ref(db, 'drivers/' + phone));
-    remove(ref(db, 'passengers/' + phone));
-  }
-};
-window.blockUser = function(phone, type) {
-  if (confirm(phone + ' کو بلاک کریں؟')) {
-    set(ref(db, 'blocked/' + phone), { phone, type, blocked: true, time: Date.now() });
-    if (type === 'driver') update(ref(db, 'drivers/' + phone), { online: false });
-    if (type === 'passenger') update(ref(db, 'passengers/' + phone), { online: false });
-  }
+  showConfirmModal('مکمل حذف کریں', `کیا آپ ${phone} کا تمام ریکارڈ ہمیشہ کے لیے حذف کرنا چاہتے ہیں؟`, async () => {
+    try {
+      await Promise.all([
+        remove(ref(db, 'blocked/' + phone)),
+        remove(ref(db, 'drivers/' + phone)),
+        remove(ref(db, 'passengers/' + phone))
+      ]);
+      showToast('ریکارڈ مکمل حذف کر دیا گیا۔', 'info');
+    } catch { showToast('❌ حذف کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، مکمل حذف کریں', 'btn-red');
 };
 
-document.getElementById('btnAdminLogin')?.addEventListener('click', () => {
+window.blockUser = function(phone, type) {
+  showConfirmModal('نمبر بلاک کریں', `کیا آپ ${phone} کو بلاک کرنا چاہتے ہیں؟`, async () => {
+    try {
+      await set(ref(db, 'blocked/' + phone), { phone, type, blocked: true, time: Date.now() });
+      if (type === 'driver') await update(ref(db, 'drivers/' + phone), { online: false });
+      if (type === 'passenger') await update(ref(db, 'passengers/' + phone), { online: false });
+      showToast('نمبر بلاک کر دیا گیا۔', 'info');
+    } catch { showToast('❌ بلاک کرنے میں خرابی آئی۔', 'error'); }
+  }, 'ہاں، بلاک کریں', 'btn-red');
+};
+
+function handleAdminLogin() {
   const u = document.getElementById('auser').value.trim();
   const p = document.getElementById('apass').value.trim();
   const st = document.getElementById('astatus');
   if (u === SECURE_ADMIN_USER && p === SECURE_ADMIN_PASS) {
-    localStorage.setItem('ccab_admin_logged', 'true');
+    safeSetStorage('ccab_admin_logged', 'true');
     document.getElementById('adminLoginBox').classList.add('hidden');
     document.getElementById('adminContent').classList.remove('hidden');
+    st.textContent = '';
+    showToast('✅ ایڈمن لاگ ان کامیاب!', 'success');
   } else {
-    st.innerText = '❌ غلط یوزر نیم یا پاس ورڈ!';
-    st.style.color = 'red';
+    st.textContent = '❌ غلط یوزر نیم یا پاس ورڈ!';
+    st.style.color = '#dc2626';
   }
-});
+}
+
+document.getElementById('btnAdminLogin')?.addEventListener('click', handleAdminLogin);
+document.getElementById('apass')?.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdminLogin(); });
 
 window.adminLogout = function() {
-  localStorage.removeItem('ccab_admin_logged');
+  safeRemoveStorage('ccab_admin_logged');
   document.getElementById('adminLoginBox').classList.remove('hidden');
   document.getElementById('adminContent').classList.add('hidden');
   document.getElementById('auser').value = '';
   document.getElementById('apass').value = '';
-  document.getElementById('astatus').innerText = '';
+  document.getElementById('astatus').textContent = '';
+  showToast('ایڈمن لاگ آؤٹ ہو گیا۔', 'info');
 };
 </script>
 </body>
