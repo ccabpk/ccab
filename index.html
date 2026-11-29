@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
@@ -28,7 +27,7 @@
     --radius: 14px;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
   html, body { width: 100%; overflow-x: hidden; background-color: var(--bg); color: var(--text); padding-bottom: 40px; line-height: 1.5; }
 
   /* Header */
@@ -291,7 +290,7 @@
       <label for="pregName">مکمل نام *</label>
       <input type="text" id="pregName" placeholder="مثال: چوہدری احمد">
       <label for="pregPhone">موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="pregPhone" placeholder="03001234567" maxlength="13">
+      <input type="tel" id="pregPhone" placeholder="03001234567" maxlength="15">
       <label for="pregCity">شہر / علاقہ *</label>
       <input type="text" id="pregCity" placeholder="مثال: بصیرپور">
 
@@ -316,7 +315,7 @@
     <div class="box" id="passengerSwitchBox">
       <div class="box-title">🟢 پسنجر لاگ ان / آن لائن کنٹرول</div>
       <label for="pphoneLogin">رجسٹرڈ موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="pphoneLogin" placeholder="03001234567" maxlength="13">
+      <input type="tel" id="pphoneLogin" placeholder="03001234567" maxlength="15">
       <div style="display:flex; gap:10px; margin-top:10px;">
         <button class="btn btn-lime" id="btnPassengerOnline" style="margin-top:0;">🟢 آن لائن ہوں</button>
         <button class="btn btn-gray hidden" id="btnPassengerOffline" style="margin-top:0;">🔴 آف لائن ہوں</button>
@@ -344,7 +343,7 @@
           <option value="موٹر سائیکل">🏍️ موٹر سائیکل (Motorbike)</option>
           <option value="رکشہ">🛺 رکشہ (Rickshaw)</option>
           <option value="کار">🚗 کار (Car)</option>
-          <option value="ٹرک">🚛 ٹرک / بس (Truck / Bus)</option>
+          <option value="ٹرک / بس">🚛 ٹرک / بس (Truck / Bus)</option>
         </select>
 
         <label for="pfrom">پک اپ مقام (کہاں سے) *</label>
@@ -414,7 +413,7 @@
       <label for="dname">ڈرائیور کا مکمل نام *</label>
       <input type="text" id="dname" placeholder="مثال: محمد علی">
       <label for="dphoneReg">موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="dphoneReg" placeholder="03001234567" maxlength="13">
+      <input type="tel" id="dphoneReg" placeholder="03001234567" maxlength="15">
       <label for="dcnic">قومی شناختی کارڈ نمبر (CNIC) *</label>
       <input type="text" id="dcnic" placeholder="مثال: 35301-1234567-1" maxlength="15">
       <label for="dlicense">لائسنس نمبر *</label>
@@ -472,7 +471,7 @@
     <div class="box" id="driverSwitchBox">
       <div class="box-title">🟢 ڈرائیور لاگ ان / آن لائن کنٹرول</div>
       <label for="dphone">رجسٹرڈ موبائل / WhatsApp نمبر *</label>
-      <input type="tel" id="dphone" placeholder="03001234567" maxlength="13">
+      <input type="tel" id="dphone" placeholder="03001234567" maxlength="15">
       <div style="display:flex; gap:10px; margin-top:10px;">
         <button class="btn btn-lime" id="btnDriverOnline" style="margin-top:0;">🟢 آن لائن ہوں</button>
         <button class="btn btn-gray hidden" id="btnDriverOffline" style="margin-top:0;">🔴 آف لائن ہوں</button>
@@ -533,7 +532,7 @@
 
     <div class="box">
       <div class="box-title" style="border-right-color:#0f766e;">📍 ٹرین سرچ کریں</div>
-      <input type="text" id="trainSearchInput" placeholder="🔍 ٹرین کا نام یا کوڈ لکھیں (مثال: بلھے شاہ، فرید)...">
+      <input type="text" id="trainSearchInput" onkeyup="filterTrains()" placeholder="🔍 ٹرین کا نام یا کوڈ لکھیں (مثال: بلھے شاہ، فرید)...">
       <div id="trainScheduleList" style="margin-top:10px;"></div>
     </div>
   </div>
@@ -556,7 +555,6 @@
         <button onclick="adminLogout()" class="btn btn-red btn-sm">🔒 لاگ آؤٹ</button>
       </div>
 
-      <!-- Admin Stats -->
       <div class="stats-grid">
         <div class="stat-card"><div id="statPassengers" class="stat-val">0</div><div class="stat-lbl">کل مسافر</div></div>
         <div class="stat-card"><div id="statDrivers" class="stat-val">0</div><div class="stat-lbl">کل ڈرائیورز</div></div>
@@ -607,6 +605,207 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Core UI & Offline-Resilient Script (Always works even if Firebase CDN is slow/blocked) -->
+<script>
+window.CCAB = window.CCAB || {};
+const memStore = {};
+
+window.safeGetStorage = function(key) {
+  try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+};
+window.safeSetStorage = function(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) { memStore[key] = val; }
+};
+window.safeRemoveStorage = function(key) {
+  try { localStorage.removeItem(key); } catch (e) { delete memStore[key]; }
+};
+
+window.escapeHtml = function(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+window.normalizePhone = function(raw) {
+  let digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (digits.startsWith('923') && digits.length === 12) digits = '0' + digits.slice(2);
+  return digits;
+};
+
+window.isValidPhone = function(phone) {
+  const clean = window.normalizePhone(phone);
+  return clean.length >= 10 && clean.length <= 13;
+};
+
+window.formatPkPhone = function(phone) {
+  const clean = window.normalizePhone(phone);
+  if (clean.startsWith('0')) return '92' + clean.substring(1);
+  return clean;
+};
+
+window.showToast = function(msg, type) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + (type || 'info');
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3400);
+};
+
+window.showConfirmModal = function(title, body, onConfirm, okText, okClass) {
+  const modal = document.getElementById('confirmModal');
+  const titleEl = document.getElementById('confirmModalTitle');
+  const bodyEl = document.getElementById('confirmModalBody');
+  const okBtn = document.getElementById('confirmModalOk');
+  const cancelBtn = document.getElementById('confirmModalCancel');
+  if (!modal) return;
+  titleEl.textContent = title;
+  bodyEl.textContent = body;
+  okBtn.textContent = okText || 'ہاں، جاری رکھیں';
+  okBtn.className = 'btn ' + (okClass || 'btn-green');
+  okBtn.style.marginTop = '0';
+  modal.classList.remove('hidden');
+
+  const cleanup = () => {
+    modal.classList.add('hidden');
+    okBtn.onclick = null;
+    cancelBtn.onclick = null;
+  };
+  okBtn.onclick = () => { cleanup(); if (onConfirm) onConfirm(); };
+  cancelBtn.onclick = cleanup;
+};
+
+window.openWhatsApp = function(phone, text) {
+  const cleanPhone = window.formatPkPhone(phone);
+  const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) window.location.href = `whatsapp://send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
+};
+
+window.openPlayStoreApp = function() {
+  const pkg = "com.apps.tmt";
+  const intentUrl = `intent://details?id=${pkg}#Intent;package=com.android.vending;scheme=market;end;`;
+  const webUrl = `https://play.google.com/store/apps/details?id=${pkg}`;
+  const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
+  setTimeout(() => { if (!win || win.closed) window.open(webUrl, '_blank', 'noopener,noreferrer'); }, 500);
+};
+
+window.triggerSOS = function() {
+  window.showConfirmModal(
+    '🚨 ایمرجنسی SOS کال',
+    'کیا آپ فوری طور پر پولیس ہیلپ لائن (15) پر کال کرنا چاہتے ہیں؟',
+    () => { window.location.href = "tel:15"; },
+    '📞 15 پر کال کریں',
+    'btn-red'
+  );
+};
+
+window.closeLiveAlert = () => document.getElementById('liveAlertBanner')?.classList.add('hidden');
+window.closeBroadcastModal = () => document.getElementById('broadcastModal')?.classList.add('hidden');
+
+window.CCAB.fare = 300;
+window.syncFare = function(v) {
+  let f = parseInt(v, 10) || 100;
+  if (f < 100) f = 100;
+  window.CCAB.fare = f;
+  const rg = document.getElementById('farerange');
+  const nm = document.getElementById('farenum');
+  const sh = document.getElementById('fareshow');
+  if (rg) rg.value = Math.min(10000, f);
+  if (nm) nm.value = f;
+  if (sh) sh.textContent = 'Rs ' + f.toLocaleString('en-US');
+};
+window.setPresetFare = function(val) { window.syncFare(val); };
+
+window.CCAB.map = null;
+window.CCAB.marker = null;
+window.CCAB.userLat = null;
+window.CCAB.userLng = null;
+
+window.switchTab = function(tabId) {
+  if (window.CCAB.stopCameraStream) window.CCAB.stopCameraStream();
+  ['passengerTab', 'driverTab', 'trainTab', 'adminTab'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+  document.getElementById(tabId)?.classList.remove('hidden');
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(b => b.classList.remove('active'));
+  if (tabId === 'passengerTab') btns[0]?.classList.add('active');
+  if (tabId === 'driverTab') btns[1]?.classList.add('active');
+  if (tabId === 'trainTab') { btns[2]?.classList.add('active'); if (window.filterTrains) window.filterTrains(); }
+  if (tabId === 'adminTab') btns[3]?.classList.add('active');
+  if (tabId === 'passengerTab' && window.CCAB.map) setTimeout(() => window.CCAB.map.invalidateSize(), 220);
+};
+
+window.toggleAdminSection = function(id, titleEl) {
+  ['secTrainAdmin', 'secPassengers', 'secDrivers', 'secRidesOffers', 'secBlocked'].forEach(secId => {
+    const el = document.getElementById(secId);
+    if (!el) return;
+    if (secId === id) el.classList.toggle('hidden');
+    else el.classList.add('hidden');
+  });
+  document.querySelectorAll('#adminContent .sec-arrow').forEach(sp => { sp.textContent = '🔽'; });
+  const target = document.getElementById(id);
+  const arrow = titleEl?.querySelector('.sec-arrow');
+  if (arrow && target && !target.classList.contains('hidden')) arrow.textContent = '🔼';
+};
+
+window.CCAB.trainsData = [
+  { code: "BULLEH-UP", name: "بلھے شاہ ایکسپریس (UP)", route: "لاہور ➔ قصور ➔ بصیرپور ➔ پاکپتن", timing: "بصیرپور: 10:15 AM", delay: "آن ٹائم", liveLoc: "بصیرپور کے قریب" },
+  { code: "BULLEH-DN", name: "بلھے شاہ ایکسپریس (DN)", route: "پاکپتن ➔ بصیرپور ➔ قصور ➔ لاہور", timing: "بصیرپور: 03:45 PM", delay: "10 منٹ تاخیر", liveLoc: "پاکپتن اسٹیشن" },
+  { code: "37-UP", name: "فرید ایکسپریس (UP)", route: "لاہور ➔ بصیرپور ➔ ملتان ➔ کراچی", timing: "بصیرپور: 09:45 PM", delay: "آن ٹائم", liveLoc: "قصور جنکشن" },
+  { code: "38-DN", name: "فرید ایکسپریس (DN)", route: "کراچی ➔ ملتان ➔ بصیرپور ➔ لاہور", timing: "بصیرپور: 04:15 AM", delay: "15 منٹ تاخیر", liveLoc: "حویلی لکھا کے قریب" }
+];
+
+window.filterTrains = function() {
+  const query = (document.getElementById('trainSearchInput')?.value || '').toLowerCase().trim();
+  const container = document.getElementById('trainScheduleList');
+  if (!container) return;
+  const filtered = window.CCAB.trainsData.filter(t =>
+    (t.name || '').toLowerCase().includes(query) ||
+    (t.route || '').toLowerCase().includes(query) ||
+    (t.code || '').toLowerCase().includes(query)
+  );
+  container.innerHTML = filtered.length ? filtered.map(t => `
+    <div class="card" style="border-right:4px solid #0f766e; background:#f0fdfa;">
+      <b>🚆 ${window.escapeHtml(t.name)}</b> <span class="badge" style="background:#0f766e;">${window.escapeHtml(t.code)}</span><br>
+      <span style="font-size:12px;">روٹ: ${window.escapeHtml(t.route)}</span><br>
+      <span style="font-size:12px; color:#1e40af;">🕒 ${window.escapeHtml(t.timing)} | ⏳ ${window.escapeHtml(t.delay)}</span><br>
+      <span style="font-size:12px; color:#047857; font-weight:bold;">📍 ${window.escapeHtml(t.liveLoc)}</span>
+    </div>
+  `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی ٹرین نہیں ملی۔</p>';
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const locations = [
+    "Basirpur بصیرپور", "Faisalabad فیصل آباد", "Multan ملتان", "Gujranwala گوجرانوالہ",
+    "Rawalpindi راولپنڈی", "Islamabad اسلام آباد", "Lahore لاہور", "Sahiwal ساہیوال",
+    "Okara اوکاڑہ", "Kasur قصور", "Depalpur دیپالپور", "Hujra Shah Muqaam حجرہ شاہ مقیم",
+    "Haveli Lakha حویلی لکھا", "Mandi Ahmad Abad منڈی احمد آباد", "Lari Adda Basirpur لاری اڈا",
+    "Railway Station ریلوے اسٹیشن", "Azam Chowk اعظم چوک", "Gilani Chowk گیلانی چوک"
+  ];
+  const locationsListEl = document.getElementById('locationsList');
+  if (locationsListEl) locations.forEach(loc => locationsListEl.appendChild(new Option(loc, loc)));
+
+  document.getElementById('farerange')?.addEventListener('input', e => window.syncFare(e.target.value));
+  document.getElementById('farenum')?.addEventListener('input', e => window.syncFare(e.target.value));
+
+  const mapEl = document.getElementById('map');
+  if (mapEl && typeof L !== 'undefined') {
+    window.CCAB.map = L.map('map').setView([30.5786, 73.8385], 13);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '© Esri'
+    }).addTo(window.CCAB.map);
+    window.CCAB.marker = L.marker([30.5786, 73.8385]).addTo(window.CCAB.map).bindPopup("بصیرپور (Basirpur)");
+  }
+  window.filterTrains();
+});
+</script>
+
+<!-- Firebase Realtime Database Module -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -630,78 +829,6 @@ const appLoadTime = Date.now();
 const DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 24 24' fill='%2316a34a'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 4-6 8-6s8 2 8 6'/></svg>";
 const DEFAULT_VEHICLE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 24 24' fill='%230284c7'><path d='M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 0 1 5 14.5 1.5 1.5 0 0 1 6.5 13 1.5 1.5 0 0 1 8 14.5 1.5 1.5 0 0 1 6.5 16M18.92 6c-.2-.58-.76-1-1.42-1h-11c-.66 0-1.22.42-1.42 1L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-6z'/></svg>";
 
-// --- Safe Storage Helpers ---
-const memStore = {};
-function safeGetStorage(key) {
-  try { return localStorage.getItem(key); } catch { return memStore[key] ?? null; }
-}
-function safeSetStorage(key, val) {
-  try { localStorage.setItem(key, val); } catch { memStore[key] = val; }
-}
-function safeRemoveStorage(key) {
-  try { localStorage.removeItem(key); } catch { delete memStore[key]; }
-}
-
-// --- Sanitization & Formatting Helpers ---
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function normalizePhone(raw) {
-  let digits = String(raw || '').replace(/[^0-9]/g, '');
-  if (digits.startsWith('923') && digits.length === 12) digits = '0' + digits.slice(2);
-  return digits;
-}
-
-function isValidPkPhone(phone) {
-  return /^03\d{9}$/.test(normalizePhone(phone));
-}
-
-function formatPkPhone(phone) {
-  const clean = normalizePhone(phone);
-  if (clean.startsWith('0')) return '92' + clean.substring(1);
-  return clean;
-}
-
-// --- UI Feedback: Toast & Confirm Modal ---
-function showToast(msg, type = 'info') {
-  const container = document.getElementById('toastContainer');
-  if (!container) return;
-  const el = document.createElement('div');
-  el.className = `toast toast-${type}`;
-  el.textContent = msg;
-  container.appendChild(el);
-  setTimeout(() => { el.remove(); }, 3400);
-}
-
-function showConfirmModal(title, body, onConfirm, okText = 'ہاں، جاری رکھیں', okClass = 'btn-green') {
-  const modal = document.getElementById('confirmModal');
-  const titleEl = document.getElementById('confirmModalTitle');
-  const bodyEl = document.getElementById('confirmModalBody');
-  const okBtn = document.getElementById('confirmModalOk');
-  const cancelBtn = document.getElementById('confirmModalCancel');
-  if (!modal) return;
-  titleEl.textContent = title;
-  bodyEl.textContent = body;
-  okBtn.textContent = okText;
-  okBtn.className = `btn ${okClass}`;
-  okBtn.style.marginTop = '0';
-  modal.classList.remove('hidden');
-
-  const cleanup = () => {
-    modal.classList.add('hidden');
-    okBtn.onclick = null;
-    cancelBtn.onclick = null;
-  };
-  okBtn.onclick = () => { cleanup(); if (onConfirm) onConfirm(); };
-  cancelBtn.onclick = cleanup;
-}
-
 // --- Firebase Connection Status ---
 const connPill = document.getElementById('fbConnStatus');
 onValue(ref(db, '.info/connected'), snap => {
@@ -714,19 +841,6 @@ onValue(ref(db, '.info/connected'), snap => {
     connPill.style.background = 'rgba(220, 38, 38, 0.45)';
   }
 });
-
-// --- Locations Datalist ---
-const locations = [
-  "Basirpur بصیرپور", "Faisalabad فیصل آباد", "Multan ملتان", "Gujranwala گوجرانوالہ",
-  "Rawalpindi راولپنڈی", "Islamabad اسلام آباد", "Lahore لاہور", "Sahiwal ساہیوال",
-  "Okara اوکاڑہ", "Kasur قصور", "Depalpur دیپالپور", "Hujra Shah Muqaam حجرہ شاہ مقیم",
-  "Haveli Lakha حویلی لکھا", "Mandi Ahmad Abad منڈی احمد آباد", "Lari Adda Basirpur لاری اڈا",
-  "Railway Station ریلوے اسٹیشن", "Azam Chowk اعظم چوک", "Gilani Chowk گیلانی چوک"
-];
-const locationsListEl = document.getElementById('locationsList');
-if (locationsListEl) {
-  locations.forEach(loc => locationsListEl.appendChild(new Option(loc, loc)));
-}
 
 // --- WhatsApp / SMS OTP Verification ---
 let pGeneratedOtp = "";
@@ -742,8 +856,7 @@ function sendOtpViaChannel(phone, code, roleUr, channel) {
   const formatted = formatPkPhone(phone);
   const msg = `Chaudhry Cab (CCab) میں ${roleUr} رجسٹریشن کے لیے آپ کا تصدیقی کوڈ ہے: ${code}`;
   if (channel === 'whatsapp') {
-    const url = `https://api.whatsapp.com/send?phone=${formatted}&text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openWhatsApp(phone, msg);
   } else {
     window.location.href = `sms:+${formatted}?body=${encodeURIComponent(msg)}`;
   }
@@ -771,8 +884,8 @@ function handleSendOtp(role, channel) {
   const isPassenger = role === 'passenger';
   const phoneInput = document.getElementById(isPassenger ? 'pregPhone' : 'dphoneReg');
   const rawPhone = phoneInput?.value.trim() || '';
-  if (!isValidPkPhone(rawPhone)) {
-    showToast('درست پاکستانی موبائل نمبر درج کریں (مثال: 03001234567)', 'error');
+  if (!isValidPhone(rawPhone)) {
+    showToast('درست موبائل نمبر درج کریں (مثال: 03001234567)', 'error');
     return;
   }
   const code = generateSixDigitOtp();
@@ -851,6 +964,7 @@ function stopCameraStream() {
     cameraStream = null;
   }
 }
+window.CCAB.stopCameraStream = stopCameraStream;
 
 async function startDriverCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -934,52 +1048,24 @@ dvehiclePhotoInput?.addEventListener('change', (e) => {
   reader.readAsDataURL(file);
 });
 
-// --- Trains Data ---
-let globalTrainsData = [
-  { code: "BULLEH-UP", name: "بلھے شاہ ایکسپریس (UP)", route: "لاہور ➔ قصور ➔ بصیرپور ➔ پاکپتن", timing: "بصیرپور: 10:15 AM", delay: "آن ٹائم", liveLoc: "بصیرپور کے قریب" },
-  { code: "BULLEH-DN", name: "بلھے شاہ ایکسپریس (DN)", route: "پاکپتن ➔ بصیرپور ➔ قصور ➔ لاہور", timing: "بصیرپور: 03:45 PM", delay: "10 منٹ تاخیر", liveLoc: "پاکپتن اسٹیشن" },
-  { code: "37-UP", name: "فرید ایکسپریس (UP)", route: "لاہور ➔ بصیرپور ➔ ملتان ➔ کراچی", timing: "بصیرپور: 09:45 PM", delay: "آن ٹائم", liveLoc: "قصور جنکشن" },
-  { code: "38-DN", name: "فرید ایکسپریس (DN)", route: "کراچی ➔ ملتان ➔ بصیرپور ➔ لاہور", timing: "بصیرپور: 04:15 AM", delay: "15 منٹ تاخیر", liveLoc: "حویلی لکھا کے قریب" }
-];
-
+// --- Trains Firebase Sync ---
 onValue(ref(db, 'trainsStatus'), snap => {
   const serverData = snap.val();
   if (serverData) {
-    globalTrainsData = Object.values(serverData);
+    window.CCAB.trainsData = Object.values(serverData);
   } else {
-    globalTrainsData.forEach(t => {
+    window.CCAB.trainsData.forEach(t => {
       set(ref(db, 'trainsStatus/' + t.code.replace(/[^a-zA-Z0-9]/g, '_')), t).catch(() => {});
     });
   }
-  renderTrainsUI();
+  window.filterTrains();
   renderAdminTrainsUI();
 });
-
-function renderTrainsUI() {
-  const query = (document.getElementById('trainSearchInput')?.value || '').toLowerCase().trim();
-  const container = document.getElementById('trainScheduleList');
-  if (!container) return;
-  const filtered = globalTrainsData.filter(t =>
-    (t.name || '').toLowerCase().includes(query) ||
-    (t.route || '').toLowerCase().includes(query) ||
-    (t.code || '').toLowerCase().includes(query)
-  );
-  container.innerHTML = filtered.length ? filtered.map(t => `
-    <div class="card" style="border-right:4px solid #0f766e; background:#f0fdfa;">
-      <b>🚆 ${escapeHtml(t.name)}</b> <span class="badge" style="background:#0f766e;">${escapeHtml(t.code)}</span><br>
-      <span style="font-size:12px;">روٹ: ${escapeHtml(t.route)}</span><br>
-      <span style="font-size:12px; color:#1e40af;">🕒 ${escapeHtml(t.timing)} | ⏳ ${escapeHtml(t.delay)}</span><br>
-      <span style="font-size:12px; color:#047857; font-weight:bold;">📍 ${escapeHtml(t.liveLoc)}</span>
-    </div>
-  `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی ٹرین نہیں ملی۔</p>';
-}
-
-document.getElementById('trainSearchInput')?.addEventListener('input', renderTrainsUI);
 
 function renderAdminTrainsUI() {
   const adminContainer = document.getElementById('adminTrainList');
   if (!adminContainer) return;
-  adminContainer.innerHTML = globalTrainsData.map(t => {
+  adminContainer.innerHTML = window.CCAB.trainsData.map(t => {
     const key = t.code.replace(/[^a-zA-Z0-9]/g, '_');
     return `
       <div class="card">
@@ -994,7 +1080,7 @@ function renderAdminTrainsUI() {
 }
 
 window.updateTrainByAdmin = async function(key) {
-  const trainObj = globalTrainsData.find(t => t.code.replace(/[^a-zA-Z0-9]/g, '_') === key);
+  const trainObj = window.CCAB.trainsData.find(t => t.code.replace(/[^a-zA-Z0-9]/g, '_') === key);
   if (!trainObj) return;
   const liveLoc = document.getElementById(`adminLiveLoc_${key}`).value.trim();
   const delay = document.getElementById(`adminDelay_${key}`).value.trim();
@@ -1008,63 +1094,6 @@ window.updateTrainByAdmin = async function(key) {
   }
 };
 
-window.openPlayStoreApp = function() {
-  const pkg = "com.apps.tmt";
-  const webUrl = `https://play.google.com/store/apps/details?id=${pkg}`;
-  window.open(webUrl, '_blank', 'noopener,noreferrer');
-};
-
-// --- Fare Slider & Presets ---
-let fare = 300;
-const rg = document.getElementById('farerange'), nm = document.getElementById('farenum'), sh = document.getElementById('fareshow');
-function syncFare(v) {
-  fare = parseInt(v, 10) || 100;
-  if (fare < 100) fare = 100;
-  if (rg) rg.value = Math.min(10000, fare);
-  if (nm) nm.value = fare;
-  if (sh) sh.textContent = 'Rs ' + fare.toLocaleString('en-US');
-}
-window.setPresetFare = function(val) { syncFare(val); };
-rg?.addEventListener('input', e => syncFare(e.target.value));
-nm?.addEventListener('input', e => syncFare(e.target.value));
-
-// --- Tabs & Helpers ---
-window.switchTab = function(tabId) {
-  stopCameraStream();
-  ['passengerTab', 'driverTab', 'trainTab', 'adminTab'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-  document.getElementById(tabId)?.classList.remove('hidden');
-  const btns = document.querySelectorAll('.tab-btn');
-  btns.forEach(b => b.classList.remove('active'));
-  if (tabId === 'passengerTab') btns[0]?.classList.add('active');
-  if (tabId === 'driverTab') btns[1]?.classList.add('active');
-  if (tabId === 'trainTab') { btns[2]?.classList.add('active'); renderTrainsUI(); }
-  if (tabId === 'adminTab') btns[3]?.classList.add('active');
-  if (tabId === 'passengerTab' && map) setTimeout(() => map.invalidateSize(), 220);
-};
-
-window.toggleAdminSection = function(id, titleEl) {
-  ['secTrainAdmin', 'secPassengers', 'secDrivers', 'secRidesOffers', 'secBlocked'].forEach(secId => {
-    const el = document.getElementById(secId);
-    if (!el) return;
-    if (secId === id) el.classList.toggle('hidden');
-    else el.classList.add('hidden');
-  });
-  document.querySelectorAll('#adminContent .sec-arrow').forEach(sp => { sp.textContent = '🔽'; });
-  const target = document.getElementById(id);
-  const arrow = titleEl?.querySelector('.sec-arrow');
-  if (arrow && target && !target.classList.contains('hidden')) arrow.textContent = '🔼';
-};
-
-window.triggerSOS = function() {
-  showConfirmModal(
-    '🚨 ایمرجنسی SOS کال',
-    'کیا آپ فوری طور پر پولیس ہیلپ لائن (15) پر کال کرنا چاہتے ہیں؟',
-    () => { window.location.href = "tel:15"; },
-    '📞 15 پر کال کریں',
-    'btn-red'
-  );
-};
-
 function showLiveAlert(title, body, waPhone, waText) {
   const banner = document.getElementById('liveAlertBanner');
   if (!banner) return;
@@ -1073,9 +1102,6 @@ function showLiveAlert(title, body, waPhone, waText) {
   document.getElementById('alertWaBtn').onclick = () => { openWhatsApp(waPhone, waText); closeLiveAlert(); };
   banner.classList.remove('hidden');
 }
-
-window.closeLiveAlert = () => document.getElementById('liveAlertBanner')?.classList.add('hidden');
-window.closeBroadcastModal = () => document.getElementById('broadcastModal')?.classList.add('hidden');
 
 function openBroadcastModal(title, desc, targets, messageText) {
   document.getElementById('broadcastModalTitle').textContent = title;
@@ -1097,14 +1123,7 @@ function openBroadcastModal(title, desc, targets, messageText) {
   document.getElementById('broadcastModal').classList.remove('hidden');
 }
 
-window.openWhatsApp = function(phone, text) {
-  const cleanPhone = formatPkPhone(phone);
-  const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
-};
-
-// --- Map & Sessions ---
-let map, marker, userLat, userLng;
+// --- State & Listeners ---
 let blockedPhones = {};
 let allRegisteredDriversList = [];
 let allRegisteredPassengersList = [];
@@ -1150,24 +1169,13 @@ function renderBlockedList() {
   `).join('') : '<p style="font-size:12.5px; color:#64748b; text-align:center;">کوئی نمبر بلاک نہیں۔</p>';
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const mapEl = document.getElementById('map');
-  if (mapEl && typeof L !== 'undefined') {
-    map = L.map('map').setView([30.5786, 73.8385], 13);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: '© Esri'
-    }).addTo(map);
-    marker = L.marker([30.5786, 73.8385]).addTo(map).bindPopup("بصیرپور (Basirpur)");
-  }
-  renderTrainsUI();
-  checkPassengerSession();
-  checkDriverSession();
-  if (safeGetStorage('ccab_admin_logged') === 'true') {
-    document.getElementById('adminLoginBox')?.classList.add('hidden');
-    document.getElementById('adminContent')?.classList.remove('hidden');
-  }
-});
+// Initialize sessions on load
+checkPassengerSession();
+checkDriverSession();
+if (safeGetStorage('ccab_admin_logged') === 'true') {
+  document.getElementById('adminLoginBox')?.classList.add('hidden');
+  document.getElementById('adminContent')?.classList.remove('hidden');
+}
 
 // --- Passenger Registration & Online Toggle ---
 async function checkPassengerSession() {
@@ -1181,7 +1189,7 @@ async function checkPassengerSession() {
     } else {
       resetPassengerSession();
     }
-  } catch { /* ignore on offline init */ }
+  } catch { /* ignore */ }
 }
 
 async function verifyPassengerActive(phone) {
@@ -1199,7 +1207,7 @@ async function verifyPassengerActive(phone) {
       document.getElementById('passengerMainContent').classList.remove('hidden');
       document.getElementById('btnPassengerOnline').classList.add('hidden');
       document.getElementById('btnPassengerOffline').classList.remove('hidden');
-      if (map) setTimeout(() => map.invalidateSize(), 220);
+      if (window.CCAB.map) setTimeout(() => window.CCAB.map.invalidateSize(), 220);
     } else {
       document.getElementById('passengerMainContent').classList.add('hidden');
       document.getElementById('btnPassengerOnline').classList.remove('hidden');
@@ -1230,7 +1238,7 @@ document.getElementById('btnRegisterPassengerDirect')?.addEventListener('click',
   const name = document.getElementById('pregName').value.trim();
   const phone = normalizePhone(document.getElementById('pregPhone').value);
   const city = document.getElementById('pregCity').value.trim();
-  if (!name || !isValidPkPhone(phone)) { showToast('نام اور درست موبائل نمبر (03XXXXXXXXX) لازمی ہے!', 'error'); return; }
+  if (!name || !isValidPhone(phone)) { showToast('نام اور درست موبائل نمبر لازمی ہے!', 'error'); return; }
   if (!pOtpVerified) { showToast('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!', 'error'); return; }
   if (isBlocked(phone)) { showToast('🚫 یہ نمبر بلاک ہے۔', 'error'); return; }
 
@@ -1252,7 +1260,7 @@ document.getElementById('btnRegisterPassengerDirect')?.addEventListener('click',
 
 document.getElementById('btnPassengerOnline')?.addEventListener('click', async () => {
   const phone = normalizePhone(document.getElementById('pphoneLogin').value);
-  if (!isValidPkPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
+  if (!isValidPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
   if (isBlocked(phone)) { showToast('🚫 آپ کا نمبر بلاک ہے۔', 'error'); return; }
   try {
     const snap = await get(ref(db, 'passengers/' + phone));
@@ -1360,7 +1368,7 @@ document.getElementById('btnRegisterDriverDirect')?.addEventListener('click', as
   const veh = document.getElementById('dvehicle').value.trim();
   const car = document.getElementById('dcar').value;
 
-  if (!name || !isValidPkPhone(phone) || !cnic || !lic || !veh) {
+  if (!name || !isValidPhone(phone) || !cnic || !lic || !veh) {
     showToast('نام، درست موبائل نمبر، شناختی کارڈ، لائسنس اور گاڑی نمبر لازمی ہیں!', 'error');
     return;
   }
@@ -1391,7 +1399,7 @@ document.getElementById('btnRegisterDriverDirect')?.addEventListener('click', as
 
 document.getElementById('btnDriverOnline')?.addEventListener('click', async () => {
   const phone = normalizePhone(document.getElementById('dphone').value);
-  if (!isValidPkPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
+  if (!isValidPhone(phone)) { showToast('درست رجسٹرڈ موبائل نمبر درج کریں!', 'error'); return; }
   if (isBlocked(phone)) { showToast('🚫 آپ کا نمبر بلاک ہے۔', 'error'); return; }
   try {
     const snap = await get(ref(db, 'drivers/' + phone));
@@ -1427,13 +1435,14 @@ document.getElementById('btnGetLoc')?.addEventListener('click', () => {
   if (!navigator.geolocation) { status.textContent = "❌ GPS دستیاب نہیں۔"; return; }
   status.textContent = "📡 لوکیشن حاصل کی جا رہی ہے...";
   navigator.geolocation.getCurrentPosition(p => {
-    userLat = p.coords.latitude; userLng = p.coords.longitude;
-    if (map) {
-      map.setView([userLat, userLng], 15);
-      if (marker) map.removeLayer(marker);
-      marker = L.marker([userLat, userLng]).addTo(map).bindPopup("آپ کی لائیو لوکیشن").openPopup();
+    window.CCAB.userLat = p.coords.latitude;
+    window.CCAB.userLng = p.coords.longitude;
+    if (window.CCAB.map && typeof L !== 'undefined') {
+      window.CCAB.map.setView([window.CCAB.userLat, window.CCAB.userLng], 15);
+      if (window.CCAB.marker) window.CCAB.map.removeLayer(window.CCAB.marker);
+      window.CCAB.marker = L.marker([window.CCAB.userLat, window.CCAB.userLng]).addTo(window.CCAB.map).bindPopup("آپ کی لائیو لوکیشن").openPopup();
     }
-    status.textContent = `✅ لوکیشن سیٹ ہو گئی (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+    status.textContent = `✅ لوکیشن سیٹ ہو گئی (${window.CCAB.userLat.toFixed(4)}, ${window.CCAB.userLng.toFixed(4)})`;
   }, () => { status.textContent = "❌ لوکیشن نہیں مل سکی، براؤزر میں GPS اجازت آن کریں۔"; });
 });
 
@@ -1447,9 +1456,10 @@ document.getElementById('btnBook')?.addEventListener('click', async () => {
   const vType = document.getElementById('pVehicleType').value;
   const from = document.getElementById('pfrom').value.trim();
   const to = document.getElementById('pto').value.trim();
+  const fare = window.CCAB.fare;
   if (!from || !to) { showToast('پک اپ اور ڈراپ آف مقام لکھیں!', 'error'); return; }
 
-  const locLink = userLat ? `https://maps.google.com/?q=${userLat},${userLng}` : 'موجود نہیں';
+  const locLink = window.CCAB.userLat ? `https://maps.google.com/?q=${window.CCAB.userLat},${window.CCAB.userLng}` : 'موجود نہیں';
   const timeStr = new Date().toLocaleDateString('ur-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   try {
     const r = push(ref(db, 'bookings'));
