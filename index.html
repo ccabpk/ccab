@@ -1045,7 +1045,11 @@ let allOnlinePassengersList = [];
 let currentVehicleFilter = 'ALL';
 let currentAdminDriverFilter = 'ALL';
 
-onValue(ref(db, 'blocked'), snap => { blockedPhones = snap.val() || {}; });
+onValue(ref(db, 'blocked'), snap => {
+  blockedPhones = snap.val() || {};
+  renderFilteredDrivers();
+  renderAdminDrivers();
+});
 function isBlocked(ph) { return !!blockedPhones[ph]?.blocked; }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1062,10 +1066,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// --- Passenger Registration & Online Toggle ---
+// --- Passenger Registration & Online Toggle (Any Device) ---
 async function checkPassengerSession() {
   const saved = localStorage.getItem('ccab_pphone');
   if (!saved) return;
+  if (isBlocked(saved)) {
+    localStorage.removeItem('ccab_pphone');
+    document.getElementById('pstatusLogin').innerText = '🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔';
+    return;
+  }
   const snap = await get(ref(db, 'passengers/' + saved));
   if (snap.exists()) {
     document.getElementById('pphoneLogin').value = saved;
@@ -1076,6 +1085,13 @@ async function checkPassengerSession() {
 }
 
 async function verifyPassengerActive(phone) {
+  if (isBlocked(phone)) {
+    document.getElementById('passengerMainContent').classList.add('hidden');
+    document.getElementById('btnPassengerOnline').classList.remove('hidden');
+    document.getElementById('btnPassengerOffline').classList.add('hidden');
+    document.getElementById('pstatusLogin').innerText = '🚫 یہ نمبر ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔';
+    return;
+  }
   const snap = await get(ref(db, 'passengers/' + phone));
   if (!snap.exists()) return;
   const d = snap.val();
@@ -1117,16 +1133,11 @@ document.getElementById('btnRegisterPassengerDirect')?.addEventListener('click',
   const city = document.getElementById('pregCity').value.trim();
   if (!name || !phone) { alert('نام اور موبائل نمبر لازمی ہے!'); return; }
   if (!pOtpVerified) { alert('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!'); return; }
-  if (isBlocked(phone)) { alert('🚫 یہ نمبر بلاک ہے۔'); return; }
+  if (isBlocked(phone)) { alert('🚫 یہ نمبر ایڈمن کی جانب سے بلاک ہے۔'); return; }
 
   const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
   if (pSnap.exists() || dSnap.exists()) {
     alert('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔');
-    return;
-  }
-  const existingLocal = localStorage.getItem('ccab_pphone');
-  if (existingLocal && existingLocal !== phone) {
-    alert('❌ اس براؤزر میں پہلے ہی ایک نمبر رجسٹرڈ ہے۔');
     return;
   }
 
@@ -1139,12 +1150,12 @@ document.getElementById('btnRegisterPassengerDirect')?.addEventListener('click',
 
 document.getElementById('btnPassengerOnline')?.addEventListener('click', async () => {
   const phone = document.getElementById('pphoneLogin').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) { alert('❌ یہ نمبر اس ڈیوائس پر رجسٹرڈ نہیں ہے!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  if (!phone) { alert('⚠️ براہ کرم موبائل نمبر درج کریں!'); return; }
+  if (isBlocked(phone)) { alert('🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔'); return; }
   const snap = await get(ref(db, 'passengers/' + phone));
-  if (!snap.exists()) { alert('⚠️ اکاؤنٹ نہیں ملا۔'); return; }
+  if (!snap.exists()) { alert('⚠️ یہ نمبر پسنجر کے طور پر رجسٹرڈ نہیں ملا۔'); return; }
 
+  localStorage.setItem('ccab_pphone', phone);
   const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
   await update(ref(db, 'passengers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
   verifyPassengerActive(phone);
@@ -1152,19 +1163,23 @@ document.getElementById('btnPassengerOnline')?.addEventListener('click', async (
 });
 
 document.getElementById('btnPassengerOffline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('pphoneLogin').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) return;
+  const phone = (document.getElementById('pphoneLogin').value.trim() || localStorage.getItem('ccab_pphone') || '');
+  if (!phone) return;
   const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
   await update(ref(db, 'passengers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
   verifyPassengerActive(phone);
   document.getElementById('pstatusLogin').innerText = `🔴 آپ آف لائن ہیں (${timeStr})`;
 });
 
-// --- Driver Registration & Online Toggle ---
+// --- Driver Registration & Online Toggle (Any Device) ---
 async function checkDriverSession() {
   const saved = localStorage.getItem('ccab_dphone');
   if (!saved) return;
+  if (isBlocked(saved)) {
+    localStorage.removeItem('ccab_dphone');
+    document.getElementById('dstatus').innerText = '🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔';
+    return;
+  }
   const snap = await get(ref(db, 'drivers/' + saved));
   if (snap.exists()) {
     document.getElementById('dphone').value = saved;
@@ -1175,16 +1190,26 @@ async function checkDriverSession() {
 }
 
 async function verifyDriverActive(phone) {
+  if (isBlocked(phone)) {
+    document.getElementById('driverMainContent').classList.add('hidden');
+    document.getElementById('btnDriverOnline').classList.remove('hidden');
+    document.getElementById('btnDriverOffline').classList.add('hidden');
+    document.getElementById('dstatus').innerText = '🚫 یہ نمبر ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔';
+    return;
+  }
   const snap = await get(ref(db, 'drivers/' + phone));
   if (!snap.exists()) return;
   const d = snap.val();
   document.getElementById('driverRegBox').classList.add('hidden');
   document.getElementById('driverWelcomeBox').classList.remove('hidden');
-  document.getElementById('driverWelcomeMsg').innerText = `🚗 خوش آمدید ڈرائیور: ${d.name} (${d.phone}) | CNIC: ${d.cnic || '-'}`;
+  const cnicText = d.cnic ? ` | CNIC: ${d.cnic}` : '';
+  document.getElementById('driverWelcomeMsg').innerText = `🚗 خوش آمدید ڈرائیور: ${d.name} (${d.phone})${cnicText}`;
   const wPhoto = document.getElementById('driverWelcomePhoto');
   if (wPhoto && d.photo) { wPhoto.src = d.photo; wPhoto.classList.remove('hidden'); }
+  else if (wPhoto) { wPhoto.classList.add('hidden'); }
   const wVehPhoto = document.getElementById('driverWelcomeVehiclePhoto');
   if (wVehPhoto && d.vehiclePhoto) { wVehPhoto.src = d.vehiclePhoto; wVehPhoto.classList.remove('hidden'); }
+  else if (wVehPhoto) { wVehPhoto.classList.add('hidden'); }
 
   if (d.online) {
     document.getElementById('driverMainContent').classList.remove('hidden');
@@ -1237,13 +1262,10 @@ document.getElementById('btnRegisterDriverDirect')?.addEventListener('click', as
   if (!dOtpVerified) { alert('🔐 براہ کرم پہلے واٹس ایپ / SMS کوڈ کی تصدیق کریں!'); return; }
   if (!capturedDriverPhotoBase64) { alert('📸 براہ کرم اپنی سیلفی تصویر کھینچیں یا منتخب کریں!'); return; }
   if (!capturedVehiclePhotoBase64) { alert('🚗 براہ کرم اپنی گاڑی کی تصویر منتخب کریں!'); return; }
-  if (isBlocked(phone)) { alert('🚫 یہ نمبر بلاک ہے۔'); return; }
+  if (isBlocked(phone)) { alert('🚫 یہ نمبر ایڈمن کی جانب سے بلاک ہے۔'); return; }
 
   const [pSnap, dSnap] = await Promise.all([get(ref(db, 'passengers/' + phone)), get(ref(db, 'drivers/' + phone))]);
   if (pSnap.exists() || dSnap.exists()) { alert('❌ یہ نمبر پہلے ہی رجسٹرڈ ہے۔'); return; }
-
-  const existingLocal = localStorage.getItem('ccab_dphone');
-  if (existingLocal && existingLocal !== phone) { alert('❌ اس براؤزر میں پہلے ہی ایک ڈرائیور نمبر رجسٹرڈ ہے۔'); return; }
 
   stopCameraStream();
   await set(ref(db, 'drivers/' + phone), {
@@ -1260,12 +1282,12 @@ document.getElementById('btnRegisterDriverDirect')?.addEventListener('click', as
 
 document.getElementById('btnDriverOnline')?.addEventListener('click', async () => {
   const phone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!phone || regPhone !== phone) { alert('❌ یہ نمبر اس ڈیوائس پر رجسٹرڈ نہیں ہے!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  if (!phone) { alert('⚠️ براہ کرم موبائل نمبر درج کریں!'); return; }
+  if (isBlocked(phone)) { alert('🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔'); return; }
   const snap = await get(ref(db, 'drivers/' + phone));
-  if (!snap.exists()) { alert('⚠️ ڈرائیور اکاؤنٹ نہیں ملا۔'); return; }
+  if (!snap.exists()) { alert('⚠️ یہ نمبر ڈرائیور کے طور پر رجسٹرڈ نہیں ملا۔'); return; }
 
+  localStorage.setItem('ccab_dphone', phone);
   const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
   await update(ref(db, 'drivers/' + phone), { online: true, onlineTime: timeStr, time: Date.now() });
   verifyDriverActive(phone);
@@ -1273,9 +1295,8 @@ document.getElementById('btnDriverOnline')?.addEventListener('click', async () =
 });
 
 document.getElementById('btnDriverOffline')?.addEventListener('click', async () => {
-  const phone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!phone || regPhone !== phone) return;
+  const phone = (document.getElementById('dphone').value.trim() || localStorage.getItem('ccab_dphone') || '');
+  if (!phone) return;
   const timeStr = new Date().toLocaleTimeString('ur-PK', { hour: '2-digit', minute: '2-digit' });
   await update(ref(db, 'drivers/' + phone), { online: false, offlineTime: timeStr, time: Date.now() });
   verifyDriverActive(phone);
@@ -1299,10 +1320,9 @@ document.getElementById('btnGetLoc')?.addEventListener('click', () => {
 });
 
 document.getElementById('btnBook')?.addEventListener('click', async () => {
-  const phone = document.getElementById('pphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_pphone');
-  if (!phone || regPhone !== phone) { alert('❌ سیکیورٹی ایرر!'); return; }
-  if (isBlocked(phone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  const phone = (document.getElementById('pphone').value.trim() || localStorage.getItem('ccab_pphone') || '');
+  if (!phone) { alert('❌ پہلے آن لائن ہوں!'); return; }
+  if (isBlocked(phone)) { alert('🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔'); return; }
 
   const name = document.getElementById('pname').value.trim() || 'مسافر';
   const vType = document.getElementById('pVehicleType').value;
@@ -1320,10 +1340,9 @@ document.getElementById('btnBook')?.addEventListener('click', async () => {
 });
 
 document.getElementById('btnPostSchedule')?.addEventListener('click', async () => {
-  const dPhone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!dPhone || regPhone !== dPhone) { alert('❌ تصدیق ناکام!'); return; }
-  if (isBlocked(dPhone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  const dPhone = (document.getElementById('dphone').value.trim() || localStorage.getItem('ccab_dphone') || '');
+  if (!dPhone) { alert('❌ پہلے آن لائن ہوں!'); return; }
+  if (isBlocked(dPhone)) { alert('🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔'); return; }
 
   const from = document.getElementById('dsFrom').value.trim();
   const to = document.getElementById('dsTo').value.trim();
@@ -1401,15 +1420,15 @@ function renderAdminDrivers() {
           <img src="${d.photo || DEFAULT_AVATAR}" class="driver-avatar" alt="${d.name}">
           <img src="${d.vehiclePhoto || DEFAULT_VEHICLE}" class="vehicle-thumb" alt="${d.car}">
           <div>
-            <b>${d.name}</b> (${d.phone}) - ${d.online ? '🟢 آن لائن' : '🔴 آف لائن'} <span class="badge" style="background:#0284c7;">${d.car}</span><br>
+            <b>${d.name}</b> (${d.phone}) - ${blocked ? '🚫 روکا گیا / بلاک' : (d.online ? '🟢 آن لائن' : '🔴 آف لائن')} <span class="badge" style="background:#0284c7;">${d.car}</span><br>
             <span style="font-size:11px; color:#555;">CNIC: ${d.cnic || '-'} | گاڑی: ${d.veh || '-'} | لائسنس: ${d.lic || '-'}</span>
           </div>
         </div>
         <div style="display:flex; gap:5px; margin-top:8px;">
           <button onclick="openWhatsApp('${d.phone}', 'سلام ${d.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔', 'ایڈمن ➔ ڈرائیور رابطہ')" class="btn btn-whatsapp" style="padding:4px 8px; font-size:12px; margin-top:0;">💬 میسج</button>
           ${blocked
-            ? `<button onclick="unblockUser('${d.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک</button>`
-            : `<button onclick="blockUser('${d.phone}','driver')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">بلاک</button>
+            ? `<button onclick="unblockUser('${d.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک / بحال</button>`
+            : `<button onclick="blockUser('${d.phone}','driver')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">روکیں / بلاک</button>
                <button onclick="deleteDriver('${d.phone}')" class="btn btn-dark" style="padding:4px 8px; font-size:12px; margin-top:0;">ریموو</button>`
           }
         </div>
@@ -1436,12 +1455,12 @@ onValue(ref(db, 'passengers'), snap => {
       const blocked = isBlocked(p.phone);
       return `
         <div class="card">
-          <b>👤 ${p.name}</b> (${p.phone}) - ${p.city || ''} - ${p.online ? '🟢 آن لائن' : '🔴 آف لائن'}
+          <b>👤 ${p.name}</b> (${p.phone}) - ${p.city || ''} - ${blocked ? '🚫 روکا گیا / بلاک' : (p.online ? '🟢 آن لائن' : '🔴 آف لائن')}
           <div style="display:flex; gap:5px; margin-top:6px;">
             <button onclick="openWhatsApp('${p.phone}', 'سلام ${p.name}! CCab ایڈمن کی جانب سے رابطہ ہے۔', 'ایڈمن ➔ پسنجر رابطہ')" class="btn btn-whatsapp" style="padding:4px 8px; font-size:12px; margin-top:0;">💬 میسج</button>
             ${blocked
-              ? `<button onclick="unblockUser('${p.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک</button>`
-              : `<button onclick="blockUser('${p.phone}','passenger')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">بلاک</button>
+              ? `<button onclick="unblockUser('${p.phone}')" class="btn btn-green" style="padding:4px 8px; font-size:12px; margin-top:0;">ان بلاک / بحال</button>`
+              : `<button onclick="blockUser('${p.phone}','passenger')" class="btn btn-red" style="padding:4px 8px; font-size:12px; margin-top:0;">روکیں / بلاک</button>
                  <button onclick="deletePassenger('${p.phone}')" class="btn btn-dark" style="padding:4px 8px; font-size:12px; margin-top:0;">ریموو</button>`
             }
           </div>
@@ -1455,13 +1474,14 @@ onValue(ref(db, 'whatsappLogs'), snap => {
   const logsEl = document.getElementById('adminWhatsappLogs');
   if (!logsEl) return;
   const data = snap.val();
-  const logs = data ? Object.values(data).reverse().slice(0, 60) : [];
+  const logs = data ? Object.entries(data).map(([k, v]) => ({ id: v?.id || k, ...v })).reverse().slice(0, 80) : [];
   logsEl.innerHTML = logs.length ? logs.map(l => `
     <div class="card" style="border-right:4px solid #22c55e; background:#f0fdf4;">
-      <b>📲 ${l.purpose || 'واٹس ایپ رابطہ'}</b> <span class="badge" style="background:#16a34a;">${l.senderRole}</span><br>
-      <span style="font-size:12px;">بھیجنے والا: <b>${l.senderName}</b> (${l.senderPhone}) ➔ وصول کنندہ نمبر: <b>${l.targetPhone}</b></span><br>
+      <b>📲 ${l.purpose || 'واٹس ایپ رابطہ'}</b> <span class="badge" style="background:#16a34a;">${l.senderRole || 'یوزر'}</span><br>
+      <span style="font-size:12px;">بھیجنے والا: <b>${l.senderName || '-'}</b> (${l.senderPhone || '-'}) ➔ وصول کنندہ نمبر: <b>${l.targetPhone || '-'}</b></span><br>
       <span style="font-size:11px; color:#374151;">پیغام: ${l.messagePreview || '-'}</span><br>
       <span class="time-text">🕒 ${l.timeStr || ''}</span>
+      <button onclick="deleteWhatsappLog('${l.id}')" class="btn btn-red" style="padding:4px 8px; font-size:11px; width:auto; margin-top:6px;">🗑️ ڈیلیٹ</button>
     </div>
   `).join('') : '<p style="font-size:12px; color:#666;">ابھی تک کوئی واٹس ایپ رابطہ ریکارڈ نہیں ہوا۔</p>';
 });
@@ -1521,7 +1541,7 @@ onValue(ref(db, 'bookings'), snap => {
     }
   }
 
-  const myRides = bookings.filter(b => b.phone === pPhone && b.status === 'Open Offer');
+  const myRides = bookings.filter(b => b.phone === pPhone && b.status === 'Open Offer' && !isBlocked(b.phone));
   const myRidesEl = document.getElementById('myPassengerRides');
   if (myRidesEl) {
     myRidesEl.innerHTML = myRides.length ? myRides.map(b => `
@@ -1572,16 +1592,16 @@ onValue(ref(db, 'bookings'), snap => {
 // --- Actions ---
 window.sendOffer = async function(bookId, passengerPhone) {
   const val = document.getElementById('driverOffer_' + bookId)?.value;
-  const dPhone = document.getElementById('dphone').value.trim();
-  const regPhone = localStorage.getItem('ccab_dphone');
-  if (!dPhone || regPhone !== dPhone) { alert('❌ تصدیق ناکام!'); return; }
-  if (isBlocked(dPhone)) { alert('🚫 آپ بلاک ہیں۔'); return; }
+  const dPhone = (document.getElementById('dphone').value.trim() || localStorage.getItem('ccab_dphone') || '');
+  if (!dPhone) { alert('❌ پہلے آن لائن ہوں!'); return; }
+  if (isBlocked(dPhone)) { alert('🚫 آپ کا اکاؤنٹ ایڈمن کی جانب سے بلاک/روک دیا گیا ہے۔'); return; }
   const snap = await get(ref(db, 'drivers/' + dPhone));
   const dName = snap.exists() ? snap.val().name : 'ڈرائیور';
   const dCar = snap.exists() ? snap.val().car : '';
   openWhatsApp(passengerPhone, `CCab ڈرائیور آفر:\nنام: ${dName} (${dCar})\nفون: ${dPhone}\nکرایہ آفر: Rs ${val}`, 'ڈرائیور کرایہ آفر');
 };
 
+window.deleteWhatsappLog = id => { if (confirm('کیا آپ یہ واٹس ایپ ریکارڈ ڈیلیٹ کرنا چاہتے ہیں؟')) remove(ref(db, 'whatsappLogs/' + id)); };
 window.cancelMyRide = id => { if (confirm('رائیڈ منسوخ کریں؟')) remove(ref(db, 'bookings/' + id)); };
 window.deleteSchedule = id => { if (confirm('روٹ حذف کریں؟')) remove(ref(db, 'schedules/' + id)); };
 window.deleteBooking = id => { if (confirm('رائیڈ حذف کریں؟')) remove(ref(db, 'bookings/' + id)); };
@@ -1596,7 +1616,7 @@ window.removeBlockedPermanently = phone => {
   }
 };
 window.blockUser = function(phone, type) {
-  if (confirm(phone + ' کو بلاک کریں؟')) {
+  if (confirm(phone + ' کو روکیں / بلاک کریں؟')) {
     set(ref(db, 'blocked/' + phone), { phone, type, blocked: true, time: Date.now() });
     if (type === 'driver') update(ref(db, 'drivers/' + phone), { online: false });
     if (type === 'passenger') update(ref(db, 'passengers/' + phone), { online: false });
